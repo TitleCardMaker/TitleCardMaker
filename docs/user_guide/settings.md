@@ -606,7 +606,7 @@ color combinations more distinguishable for those with color impairments.
 
     If you have feedback or suggestions on improving the accessibility of the
     project, please reach out on the [Discord](https://discord.gg/bJ3bHtw8wH) or
-    [GitHub](https://github.com/TitleCardMaker/TitleCardMaker-WebUI/).
+    [GitHub](https://github.com/TitleCardMaker/TitleCardMaker/).
 
 ### Reduced Animations
 
