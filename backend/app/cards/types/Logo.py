@@ -47,8 +47,8 @@ class LogoTitleCard(BaseCardType):
                 identifier='logo_horizontal_shift',
                 description='Horizontal shift to apply to the logo',
                 tooltip=(
-                    'Positive values to shift the logo left, negative values '
-                    'shift it right. Default is <v>0</v>. Unit is pixels.'
+                    'Positive values to shift the logo right, negative values '
+                    'shift it left. Default is <v>0</v>. Unit is pixels.'
                 ),
                 default=0,
             ),
