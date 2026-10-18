@@ -1,10 +1,12 @@
-# ruff: noqa: E731
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from re import match as re_match, sub as re_sub, IGNORECASE
-from typing import Any, Callable, Literal, TypedDict, TYPE_CHECKING
+from re import IGNORECASE
+from re import match as re_match
+from re import sub as re_sub
+from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
-from sqlalchemy import ForeignKey, JSON, event
+from sqlalchemy import JSON, ForeignKey, event
 from sqlalchemy.ext.associationproxy import AssociationProxy, association_proxy
 from sqlalchemy.ext.mutable import MutableDict, MutableList
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -51,8 +53,8 @@ OPERATIONS: dict[str, Callable[[Any, Any], bool]] = {
     'is greater than or equal': lambda v, r: float(v) >= float(r),
     'is before': lambda v, r: v < datetime.strptime(r, DATETIME_FORMAT),
     'is after': lambda v, r: v > datetime.strptime(r, DATETIME_FORMAT),
-    'file exists': lambda v, r: Path(r).exists() if r is not None else Path(v).exists(),
-    'file does not exist': lambda v, r: not (Path(r).exists() if r is not None else Path(v).exists())
+    'file exists': lambda v, r: Path(r).exists() if r else Path(v).exists(),
+    'file does not exist': lambda v, r: not (Path(r).exists() if r else Path(v).exists()),
 }
 
 """Supported Argument keywords."""
@@ -345,13 +347,13 @@ class Template(Base):
             operation, argument = condition['operation'], condition['argument']
             if operation in OPERATIONS and argument in ARGUMENTS:
                 # Attempt to treat reference as FormatString
-                if (reference := condition['reference']) is not None:
+                if (reference := condition.get('reference')) is not None:
                     try:
                         data = series.card_properties
                         if episode is not None:
                             data |= episode.get_card_properties(library)
                         reference = FormatString(reference, data=data).result
-                    except Exception:
+                    except Exception:  # noqa: BLE001, S110
                         pass
 
                 # Return False if the condition evaluates to False
@@ -363,17 +365,17 @@ class Template(Base):
                     if not meets_condition:
                         return False
                 # Evaluation raised an error, log and return False
-                except Exception:
+                except Exception:  # noqa: BLE001
                     log.exception(
                         f'{episode} Condition evaluation raised an error'
                     )
                     return False
             # Operation or Argument are invalid, log and skip
             else:
-                log.trace((
+                log.trace(
                     f'{self} [{argument}] [{operation}] '
                     f'[{condition["reference"]}] is unevaluatable'
-                ))
+                )
                 continue
 
         # All Filter criteria met
