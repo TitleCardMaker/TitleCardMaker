@@ -241,7 +241,7 @@ function updateTemplate(templateId) {
           return {
             argument: document.querySelectorAll(`#template-id${templateId} input[name="argument"]`)[index].value,
             operation: input.value,
-            reference: document.querySelectorAll(`#template-id${templateId} input[name="reference"]`)[index].value,
+            reference: document.querySelectorAll(`#template-id${templateId} input[name="reference"]`)[index].value || null,
           };
         }).filter(({operation}) => operation !== '')
       ),
