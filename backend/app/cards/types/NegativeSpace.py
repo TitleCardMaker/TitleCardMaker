@@ -76,6 +76,7 @@ class NegativeSpaceTitleCard(BaseCardType):
                     'Either <v>left</v>, <v>right</v>, or <v>random</v> (to '
                     'randomize for each Card). Default is <v>left</v>.'
                 ),
+                allowed_values=['left', 'right', 'random'],
                 default='left',
             ),
             Extra(
