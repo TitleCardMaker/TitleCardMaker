@@ -60,7 +60,7 @@ build-backend = "hatchling.build"
 [tool.uv]
 dev-dependencies = [
     "setuptools>=73.0.1",
-    "ruff>=0.6.1",
+    "ruff==0.16.5",
     "mkdocs-material>=9.5.33",
     "mkdocs-glightbox>=0.4.0",
     "pyright==1.1.407",
@@ -86,6 +86,7 @@ exclude = [
 reportGeneralTypeIssues = true
 reportInvalidStringEscapeSequence = false
 reportIncompatibleMethodOverride = true
+reportMissingTypeStubs = false
 
 [tool.ruff]
 exclude = [
@@ -103,19 +104,21 @@ exclude = [
     "app/alembic/",
 ]
 
-line-length = 88
+line-length = 80
 indent-width = 4
 
 # Assume Python 3.13
 target-version = "py313"
 
 [tool.ruff.lint]
-# Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`)  codes by default.
-select = ["E", "F"]
+# Enable Pyflakes (`F`) and a subset of the pycodestyle (`E`)  codes by default
+# select = ["E", "F"]
 ignore = [
     # 'F541', # f-string without interpolation used often
     # 'F403',
     # 'F405',
+    'EXE', # executable
+    'RET501', # Allow explicit `return None
 ]
 
 # Allow fix for all enabled rules (when `--fix`) is provided.
@@ -126,11 +129,17 @@ unfixable = []
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?)|log)$"
 
 [tool.ruff.lint.per-file-ignores]
+"app/api/*" = [
+    "B008", # Allow calling Depends() in API routes
+]
 "app/cards/base.py" = ["F541"]
 "app/cards/types/*" = ["F541"]
 "app/magick/*" = ["F541"]
 "app/interfaces/magick.py" = ["F541"]
 "app/schemas/card_type.py" = ["F403", "F405"]
+"app/schemas/*" = [
+    "DOC501", # Missing docstrings are okay in schema classes
+]
 
 [tool.ruff.format]
 quote-style = "single"
