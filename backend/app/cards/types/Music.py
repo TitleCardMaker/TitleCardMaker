@@ -17,8 +17,8 @@ from app.cards.base import (
     Coordinate,
     DefaultCardConfig,
     Dimensions,
-    ImageMagickCommands,
     Extra,
+    ImageMagickCommands,
     ImageStack,
     Rectangle,
     Shadow,
@@ -339,24 +339,29 @@ class MusicTitleCard(BaseCardType):
 
 
     __slots__ = (
+        '__album_dimensions',
+        '__cleanup',
+        '__episode_x',
+        '__season_x',
+        '__title_dimensions',
         'add_controls',
         'album_cover',
         'album_size',
         'control_colors',
         'draw_heart',
         'episode_text',
-        'heart_color',
-        'heart_stroke_color',
-        'hide_season_text',
-        'hide_episode_text',
+        'episode_text_color',
         'font_color',
+        'font_file',
         'font_interline_spacing',
         'font_interword_spacing',
-        'font_file',
         'font_kerning',
         'font_size',
         'font_vertical_shift',
-        'episode_text_color',
+        'heart_color',
+        'heart_stroke_color',
+        'hide_episode_text',
+        'hide_season_text',
         'output_file',
         'pause_or_play',
         'percentage',
@@ -371,11 +376,6 @@ class MusicTitleCard(BaseCardType):
         'subtitle',
         'timeline_color',
         'title_text',
-        '__album_dimensions',
-        '__cleanup',
-        '__episode_x',
-        '__season_x',
-        '__title_dimensions',
     )
 
 
@@ -759,13 +759,15 @@ class MusicTitleCard(BaseCardType):
         else: # right
             x = (self.WIDTH - self.player_width) / 2 - self.player_inset
 
-        y = self.player_inset \
-            + self._control_height \
-            + self._timeline_height \
-            + self._subtitle_height \
-            + self.font_vertical_shift \
-            + self._title_dimensions.height \
+        y = (
+            self.player_inset
+            + self._control_height
+            + self._timeline_height
+            + self._subtitle_height
+            + self.font_vertical_shift
+            + self._title_dimensions.height
             + self._title_margin_height
+        )
         # Dist / controls / timeline / subtitle / text diff / title / margin
 
         # Base commands to add and resize the image
@@ -822,14 +824,16 @@ class MusicTitleCard(BaseCardType):
             start_x = self.WIDTH - self.player_inset - self.player_width
 
         # Determine height
-        height = self._control_height \
-            + self._timeline_height \
-            + self._subtitle_height \
-            + self.font_vertical_shift \
-            + self._title_dimensions.height \
-            + self._title_margin_height \
-            + self._album_dimensions.height \
+        height = (
+            self._control_height
+            + self._timeline_height
+            + self._subtitle_height
+            + self.font_vertical_shift
+            + self._title_dimensions.height
+            + self._title_margin_height
+            + self._album_dimensions.height
             + (25 if self.player_style == 'basic' else 60)
+        )
         # Controls, timeline, subtitle, text diff, title, margin, album, margin
 
         start = Coordinate(start_x, self.HEIGHT - self.player_inset - height)
@@ -957,14 +961,14 @@ class MusicTitleCard(BaseCardType):
             control_commands += [
                 f'-fill "{self.control_colors.shuffle}"',
                 f'-draw "translate {x:+.0f},{y:+.0f} scale {scale},{scale}',
-                fr'path \'{self._SHUFFLE_SVG}\'"',
+                f'path \'{self._SHUFFLE_SVG}\'"',
             ]
         if self.control_colors.previous.lower() not in ('transparent', 'none'):
             x, y = x_mid - 100, y_mid - 22
             control_commands += [
                 f'-fill "{self.control_colors.previous}"',
                 f'-draw "translate {x:+.0f},{y:+.0f} scale {scale},{scale}',
-                fr'path \'{self._PREVIOUS_SVG}\'"',
+                f'path \'{self._PREVIOUS_SVG}\'"',
             ]
         if self.control_colors.action.lower() not in ('transparent', 'none'):
             if self.pause_or_play == 'pause':
@@ -972,30 +976,30 @@ class MusicTitleCard(BaseCardType):
                 control_commands += [
                     f'-fill "{self.control_colors.action}"',
                     f'-draw "translate {x:+.0f},{y:+.0f} scale {scale},{scale}',
-                    fr'path \'{self._PAUSE_SVG}\'"',
+                    f'path \'{self._PAUSE_SVG}\'"',
                 ]
             else:
                 x, y = x_mid, y_mid - 51
                 control_commands += [
                     f'-fill "{self.control_colors.action}"',
                     f'-draw "translate {x:+.0f},{y:+.0f} scale {scale},{scale}',
-                    fr'path \'{self._PLAY_SVG}\'"',
+                    f'path \'{self._PLAY_SVG}\'"',
                 ]
         if self.control_colors.next.lower() not in ('transparent', 'none'):
             x, y = x_mid + 139, y_mid - 23
             control_commands += [
                 f'-fill "{self.control_colors.next}"',
                 f'-draw "translate {x:+.0f},{y:+.0f} scale {scale},{scale}',
-                fr'path \'{self._NEXT_SVG}\'"',
+                f'path \'{self._NEXT_SVG}\'"',
             ]
         if self.control_colors.repeat.lower() not in ('transparent', 'none'):
             x, y = x_mid + 210, y_mid - 8
             control_commands += [
                 f'-fill "{self.control_colors.repeat}"',
                 f'-draw "translate {x:+.0f},{y:+.0f} scale {scale},{scale}',
-                fr'path \'{self._REPEAT_SVG_1}\'"',
+                f'path \'{self._REPEAT_SVG_1}\'"',
                 f'-draw "translate {x:+.0f},{y:+.0f} scale {scale},{scale}',
-                fr'path \'{self._REPEAT_SVG_2}\'"',
+                f'path \'{self._REPEAT_SVG_2}\'"',
             ]
 
         return control_commands
@@ -1015,23 +1019,26 @@ class MusicTitleCard(BaseCardType):
             'right': self.WIDTH - self.player_inset,
         }[self.player_position] - 30
 
-        y = self.HEIGHT - self.player_inset \
-            - self._control_height \
-            - self._timeline_height \
-            - self._subtitle_height \
-            - self.font_vertical_shift \
-            - self._title_dimensions.height \
-            - self._title_margin_height \
-            - self._album_dimensions.height \
-            - (25 if self.player_style == 'basic' else 60) \
+        y = (
+            self.HEIGHT
+            - self.player_inset
+            - self._control_height
+            - self._timeline_height
+            - self._subtitle_height
+            - self.font_vertical_shift
+            - self._title_dimensions.height
+            - self._title_margin_height
+            - self._album_dimensions.height
+            - (25 if self.player_style == 'basic' else 60)
             + 28
+        )
 
         return [
             f'-fill "{self.heart_color}"',
             f'-stroke "{self.heart_stroke_color}"',
             f'-strokewidth 2',
             f'-draw "translate {x-7:+.0f},{y+8:+.0f} scale 1.75,1.75',
-            fr'path \'{self._HEART_SVG}\'"',
+            f'path \'{self._HEART_SVG}\'"',
         ]
 
 
