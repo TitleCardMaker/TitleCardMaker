@@ -11,7 +11,6 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-
 APP = FastAPI(title='TitleCardMaker Log Viewer')
 
 REQUIRED_COLUMNS = {
@@ -107,7 +106,7 @@ def _compile_leaf(node: dict[str, Any]) -> tuple[str, list[Any]]:
     key = keys[0]
     val = node[key]
     if not isinstance(val, str):
-        raise ValueError(f'{key} value must be a string')
+        raise TypeError(f'{key} value must be a string')
 
     if key == 'message_contains':
         if not val.strip():
@@ -149,7 +148,7 @@ def compile_filter(
     if depth > MAX_FILTER_DEPTH:
         raise ValueError(f'Filter exceeds max nesting depth ({MAX_FILTER_DEPTH})')
     if not isinstance(node, dict):
-        raise ValueError('Filter must be a JSON object')
+        raise TypeError('Filter must be a JSON object')
 
     keys = set(node.keys())
     if 'all' in keys:
@@ -164,7 +163,7 @@ def compile_filter(
         params: list[Any] = []
         for child in children:
             if not isinstance(child, dict):
-                raise ValueError('Each child of "all" must be an object')
+                raise TypeError('Each child of "all" must be an object')
             frag, p = compile_filter(child, depth=depth + 1)
             if frag:
                 parts.append(f'({frag})')
@@ -189,7 +188,7 @@ def compile_filter(
         params: list[Any] = []
         for child in children:
             if not isinstance(child, dict):
-                raise ValueError('Each child of "any" must be an object')
+                raise TypeError('Each child of "any" must be an object')
             frag, p = compile_filter(child, depth=depth + 1)
             if frag:
                 parts.append(f'({frag})')
@@ -751,7 +750,7 @@ async def upload_db(file: UploadFile = File(...)) -> dict[str, Any]:
     finally:
         try:
             conn.close()  # type: ignore[reportPossiblyUnboundVariable]
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             pass
 
     global CURRENT_DB_PATH
