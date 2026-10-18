@@ -1,11 +1,47 @@
 # pylint: disable=missing-class-docstring,missing-function-docstring,no-self-argument
 # pyright: reportInvalidTypeForm=false, reportAssignmentType=false, reportIncompatibleVariableOverride=false
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal
 
-from pydantic import AnyUrl, SecretStr, StringConstraints, validator
+from pydantic import (
+    AfterValidator,
+    AnyUrl,
+    Field,
+    SecretStr,
+    StringConstraints,
+    validator,
+)
 
-from app.schemas.base import Base, InterfaceType, UNSPECIFIED
+from app.schemas.base import UNSPECIFIED, Base, InterfaceType
 
+
+def _ensure_trailing_slash(library: 'SonarrLibrary') -> 'SonarrLibrary':
+    """
+    Ensure the path in a Sonarr library definition has an OS-appropriate
+    trailing slash.
+
+    Example:
+    ---
+    >>> '/path/to/library' -> '/path/to/library/'
+    >>> '\\path\\to\\library' -> '\\path\\to\\library\\'
+
+    Args:
+    ---
+    library:
+        Sonarr library definition to ensure has an OS-appropriate
+        trailing slash.
+
+    Returns:
+    ---
+    Sonarr library definition with an OS-appropriate trailing slash.
+    """
+
+    def add_os_appropriate_slash(path: str, /) -> str:
+        suffix = '/' if '/' in path else '\\'
+        return path.removesuffix(suffix) + suffix
+
+    library.path = add_os_appropriate_slash(library.path)
+
+    return library
 
 # Names of acceptable server types
 ServerName = Literal['Emby', 'Jellyfin', 'Plex', 'Sonarr']
@@ -105,27 +141,9 @@ class NewSonarrConnection(BaseNewServer):
     name: str = 'Sonarr Server'
     interface_type: Literal['Sonarr'] = 'Sonarr'
     downloaded_only: bool = True
-    libraries: list[SonarrLibrary] = []
-
-    @validator('libraries', pre=False)
-    def validate_library_path_conflicts(
-            cls,
-            v: list[SonarrLibrary],
-        ) -> list[SonarrLibrary]:
-
-        for index, library in enumerate(v):
-            for other_library in v[index+1:]:
-                if (other_library.path.startswith(library.path)
-                    and other_library.name != library.name):
-                    separator = '/' if '/' in library.path else '\\'
-                    raise ValueError((
-                        f'Library path ({other_library.path}) contains '
-                        f'other path ({library.path}) - this will cause '
-                        f'Library assignment to fail. Add a trailing separator '
-                        f'({separator}) to distinguish the two.'
-                    ))
-
-        return v
+    libraries: list[
+        Annotated[SonarrLibrary, AfterValidator(_ensure_trailing_slash)]
+    ] = Field(default_factory=list)
 
 class NewTautulliConnection(BaseNewServer):
     api_key: SecretStr
@@ -180,7 +198,9 @@ class UpdateSonarr(BaseUpdateServer):
     api_key: Hexstring = UNSPECIFIED
     use_ssl: bool = UNSPECIFIED
     downloaded_only: bool = UNSPECIFIED
-    libraries: list[SonarrLibrary] = UNSPECIFIED
+    libraries: list[
+        Annotated[SonarrLibrary, AfterValidator(_ensure_trailing_slash)]
+    ] = UNSPECIFIED
 
     @validator('libraries', pre=False)
     def remove_empty_strings(
@@ -188,25 +208,6 @@ class UpdateSonarr(BaseUpdateServer):
             v: list[SonarrLibrary],
         ) -> list[SonarrLibrary]:
         return [library for library in v if library.name and library.path]
-
-    @validator('libraries', pre=False)
-    def validate_library_path_conflicts(
-            cls,
-            v: list[SonarrLibrary],
-        ) -> list[SonarrLibrary]:
-
-        for index, library in enumerate(v):
-            for other_library in v[index+1:]:
-                if other_library.path.startswith(library.path):
-                    separator = '/' if '/' in library.path else '\\'
-                    raise ValueError((
-                        f'Library path ({other_library.path}) contains '
-                        f'other path ({library.path}) - this will cause '
-                        f'Library assignment to fail. Add a trailing separator '
-                        f'({separator}) to distinguish the two.'
-                    ))
-
-        return v
 
 class UpdateTMDb(Base):
     enabled: bool = UNSPECIFIED
@@ -279,11 +280,11 @@ class TautulliIntegrationStatus(Base):
     recently_added: bool
     watched: bool
 
-AnyConnection = Union[
-    EmbyConnection,
-    JellyfinConnection,
-    PlexConnection,
-    SonarrConnection,
-    TMDbConnection,
-    TVDbConnection,
-]
+type AnyConnection = (
+    EmbyConnection
+    | JellyfinConnection
+    | PlexConnection
+    | SonarrConnection
+    | TMDbConnection
+    | TVDbConnection
+)
