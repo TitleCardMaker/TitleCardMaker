@@ -307,7 +307,7 @@ function queryLogErrors() {
             downloadFileBlob('log_db.zip', logBlob);
 
             window.open(
-              'https://github.com/TitleCardMaker/TitleCardMaker-WebUI/issues/new?'
+              'https://github.com/TitleCardMaker/TitleCardMaker/issues/new?'
               + 'assignees=CollinHeist&labels=bug&projects=&template=bug_report_log.yml'
               + '&title=BUG+-+&version={{ preferences.config.CURRENT_VERSION }}',
               '_blank'
