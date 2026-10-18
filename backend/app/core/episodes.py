@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.templates import get_effective_templates
 from app.db.query import (
     get_all_templates,
     get_font,
@@ -12,9 +13,8 @@ from app.db.query import (
 from app.dependencies import (
     get_sonarr_interfaces,
     get_tmdb_interfaces,
-    get_tvdb_interfaces
+    get_tvdb_interfaces,
 )
-from app.core.templates import get_effective_templates
 from app.info.episode import EpisodeInfo
 from app.interfaces.base import WatchedStatus
 from app.interfaces.v2 import (
@@ -243,18 +243,18 @@ def refresh_episode_data(
 
     # Get existing Episodes
     if settings.delete_missing_episodes:
-        new_keys = set(
+        new_keys = {
             ep_info.index_str
             for ep_info, _ in all_episodes
             if sync_specials or ep_info.season_number != 0
-        )
+        }
         all_existing = {ep.index_str: ep for ep in series.episodes}
         for delete_key in set(all_existing) - new_keys:
             # Delete Title Card(s)
-            log.info((
+            log.info(
                 f'Deleting {all_existing[delete_key]} - not in Episode Data '
                 f'Source'
-            ))
+            )
             cards = (
                 db.query(Card)
                     .filter_by(episode_id=all_existing[delete_key].id)
@@ -315,11 +315,12 @@ def update_episode_config(
     # Assign Templates if indicated
     changed = False
     if ((template_ids := update_episode_dict.pop('template_ids', None))
-        not in (None, UNSPECIFIED)):
-        if episode.template_ids != template_ids:
-            templates = get_all_templates(db, update_episode_dict)
-            episode.assign_templates(templates)
-            changed = True
+        not in (None, UNSPECIFIED)
+        and template_ids != episode.template_ids
+    ):
+        templates = get_all_templates(db, update_episode_dict)
+        episode.assign_templates(templates)
+        changed = True
 
     # Update each attribute of the object
     for attr, value in update_episode_dict.items():

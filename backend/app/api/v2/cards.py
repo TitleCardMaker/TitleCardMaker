@@ -15,17 +15,6 @@ from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlalchemy import not_
 from sqlalchemy.orm import Session, contains_eager, load_only, selectinload
 
-from app.db.query import (
-    get_card,
-    get_episode,
-    get_font,
-    get_interface,
-    get_series,
-    get_template
-)
-from app.db.pagination import Page
-from app.dependencies import get_database
-from app.db.users import get_current_user
 from app.core.cards import (
     create_episode_cards,
     delete_cards,
@@ -42,6 +31,17 @@ from app.core.series import (
     load_title_card,
     update_series_config,
 )
+from app.db.pagination import Page
+from app.db.query import (
+    get_card,
+    get_episode,
+    get_font,
+    get_interface,
+    get_series,
+    get_template,
+)
+from app.db.users import get_current_user
+from app.dependencies import get_database
 from app.exceptions import (
     InvalidCardSettings,
     MissingSourceImage,
@@ -63,7 +63,6 @@ from app.schemas.font import UpdateNamedFont
 from app.schemas.series import UpdateSeries, UpdateTemplate
 from app.settings import settings
 from app.utils.tzip import TemporaryZip
-
 
 # Create sub router for all /cards API requests
 card_router = APIRouter(
@@ -136,7 +135,7 @@ def create_preview_card_for_episode(
     # Determine appropriate output file; always use webp for previews
     # because the fallback image is blank, and we do not want to have
     # previews implictly flatten the alpha channel
-    output = INTERNAL_ASSET_DIRECTORY / 'preview' / f'card-unique.webp'
+    output = INTERNAL_ASSET_DIRECTORY / 'preview' / 'card-unique.webp'
     output.unlink(missing_ok=True)
 
     # Create Card for this Episode
@@ -373,7 +372,7 @@ def create_cards_for_series(
     for episode in series.episodes:
         try:
             create_episode_cards(db, episode)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             log.exception(f'{episode} Card creation failed - {exc}')
 
 

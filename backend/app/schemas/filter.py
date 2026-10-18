@@ -2,7 +2,6 @@ from typing import Literal
 
 from app.schemas.base import Base
 
-
 ConditionField = Literal[
    'auto_split_titles',
    'card_filename_format',

@@ -4,8 +4,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator, validator
 
-from app.schemas.base import Base, MinimumLengthString, UNSPECIFIED
-
+from app.schemas.base import UNSPECIFIED, Base, MinimumLengthString
 
 TitleCase = Literal['blank', 'lower', 'source', 'title', 'upper']
 

@@ -178,7 +178,7 @@ class TautulliInterface(WebInterface, Interface):
             return None
 
         # Get ID of created notifier
-        return list(new_ids - existing_ids)[0]
+        return next(iter(new_ids - existing_ids))
 
 
     def integrate(self) -> None:
@@ -223,10 +223,10 @@ class TautulliInterface(WebInterface, Interface):
                 'on_created_body': '"{rating_key}"',
             }
             self.get(self.tautulli_url, params)
-            log.info((
+            log.info(
                 f'Created and configured Recently Added Tautulli Notification '
                 f'Agent {created_id}'
-            ))
+            )
         else:
             log.debug('Recently Added Tautulli integration detected')
 
@@ -273,9 +273,9 @@ class TautulliInterface(WebInterface, Interface):
                 'on_watched_body': '"{rating_key}"',
             }
             self.get(self.tautulli_url, params)
-            log.info((
+            log.info(
                 f'Created and configured Watched Tautulli Notification Agent '
                 f'{created_id}'
-            ))
+            )
         elif self._trigger_watched:
             log.debug('Watched Tautulli integration detected')

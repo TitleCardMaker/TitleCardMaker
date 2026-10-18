@@ -1,18 +1,16 @@
 from base64 import urlsafe_b64encode
 from datetime import UTC, datetime, timedelta
-from logging import getLogger, ERROR
+from logging import ERROR, getLogger
 from pathlib import Path
 from secrets import token_hex
 from typing import Any
 
-from cryptography.fernet import Fernet
-from cryptography.fernet import InvalidToken
+from cryptography.fernet import Fernet, InvalidToken
 from jose import jwt
 from passlib.context import CryptContext
 
 from app.core.config import CONFIG_ROOT, config
 from app.logging.logger import log
-
 
 """File where the private key is stored"""
 if config.IS_DOCKER:

@@ -2,12 +2,9 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
-from app.core.auth import (
-    create_access_token,
-    get_password_hash
-)
-from app.dependencies import get_database
+from app.core.auth import create_access_token, get_password_hash
 from app.db.users import authenticate_user, get_current_user, get_user
+from app.dependencies import get_database
 from app.logging.logger import log
 from app.models.user import User as UserModel
 from app.schemas.auth import (
@@ -17,7 +14,6 @@ from app.schemas.auth import (
     UpdateUser,
 )
 from app.settings import settings
-
 
 # Create sub router for all /auth API requests
 auth_router = APIRouter(
@@ -240,10 +236,10 @@ def login_for_access_token(
         data={'sub': user.username, 'uid': user.hashed_password},
         expires_delta=settings.config.AUTH_EXPIRATION_TIME,
     )
-    log.info((
+    log.info(
         f'Authenticated User({user.username}) for '
         f'{settings.config.AUTH_EXPIRATION_TIME}'
-    ))
+    )
 
     return ReturnTokenSchema(
         access_token=access_token,

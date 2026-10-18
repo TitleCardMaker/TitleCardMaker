@@ -14,15 +14,14 @@ from yaml.parser import ParserError
 from app.core.imports import (
     import_card_content,
     import_cards,
-    import_mediux_yaml
+    import_mediux_yaml,
 )
 from app.db.query import get_series
-from app.dependencies import get_database
 from app.db.users import get_current_user
+from app.dependencies import get_database
 from app.logging.logger import log
 from app.models.series import Series as SeriesModel
 from app.schemas.imports import ImportCardDirectory, KometaYaml, MultiCardImport
-
 
 import_router = APIRouter(
     prefix='/import',
@@ -209,7 +208,7 @@ async def import_mediux_yaml_(
         ) from exc
 
     # Find associated Series, raise 404 if DNE
-    tvdb_id = list(full_yaml.yaml.keys())[0]
+    tvdb_id = next(iter(full_yaml.yaml.keys()))
     if (series := db.query(SeriesModel).filter_by(tvdb_id=tvdb_id).first()) is None:
         raise HTTPException(
             status_code=404,

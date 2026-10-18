@@ -1,5 +1,5 @@
 import contextlib
-from typing import Any, TypeVar
+from typing import Any
 
 from plexapi.video import Episode as PlexEpisode
 from rich.console import Console
@@ -8,10 +8,6 @@ from rich.table import Table
 from app.core.config import config
 from app.info.episode import EpisodeInfo
 from app.logging.logger import log
-
-
-_RefT = TypeVar('_RefT')
-_SearchT = TypeVar('_SearchT')
 
 
 def _to_episode_info(item: Any) -> EpisodeInfo:
@@ -107,10 +103,10 @@ def _to_episode_info(item: Any) -> EpisodeInfo:
     )
 
 
-def match_episode_infos(
-        references: list[_RefT],
-        searches: list[_SearchT],
-    ) -> tuple[list[tuple[_RefT, list[_SearchT]]], list[_SearchT]]:
+def match_episode_infos[RefT, SearchT](
+        references: list[RefT],
+        searches: list[SearchT],
+    ) -> tuple[list[tuple[RefT, list[SearchT]]], list[SearchT]]:
     """
     Map episode info objects from `searches` onto episode info objects in
     `references`.
@@ -154,12 +150,12 @@ def match_episode_infos(
     """
 
     ref_infos = [_to_episode_info(ref) for ref in references]
-    match_lists: list[list[_SearchT]] = [[] for _ in references]
+    match_lists: list[list['_SearchT']] = [[] for _ in references]
     # Parallel lists tracking the normalized EpisodeInfo for each
     # match/unmatch entry so they can be rendered in the summary table
     # without re-normalizing
     match_infos: list[list[EpisodeInfo]] = [[] for _ in references]
-    unmatched: list[_SearchT] = []
+    unmatched: list['_SearchT'] = []
     unmatched_infos: list[EpisodeInfo] = []
 
     for search in searches:

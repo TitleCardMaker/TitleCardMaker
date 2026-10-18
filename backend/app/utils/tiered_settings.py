@@ -1,10 +1,4 @@
-from typing import TypeVar
-
-
-_Setting = TypeVar('_Setting')
-
-
-class TieredSettings:
+class TieredSettings[Setting]:
     """
     Class defining some multi-tiered Setting dictionaries. All methods
     and functions relate to finding the highest-priority non-None value
@@ -22,7 +16,7 @@ class TieredSettings:
 
     def __init__(self,
             merge_base: dict,
-            *dicts: dict[str, _Setting],
+            *dicts: dict[str, Setting],
         ) -> None:
         """
         Initialize a new TieredSettings object. This merges the given
@@ -56,9 +50,9 @@ class TieredSettings:
 
     @staticmethod
     def new_settings(
-            *dicts: dict[str, _Setting],
+            *dicts: dict[str, Setting],
             base: dict | None = None,
-        ) -> dict[str, _Setting]:
+        ) -> dict[str, Setting]:
         """
         Resolve the TieredSettings for the given dictionaries, and
         return the created base.
@@ -86,7 +80,7 @@ class TieredSettings:
 
 
     @staticmethod
-    def filter(settings: dict[str, _Setting]) -> dict[str, _Setting]:
+    def filter(settings: dict[str, Setting]) -> dict[str, Setting]:
         """
         Filter the given settings dictionary any remove any key-value
         pairs whose value is None.
@@ -105,7 +99,7 @@ class TieredSettings:
 
 
     @staticmethod
-    def resolve_singular_setting(*values: _Setting | None) -> _Setting | None:
+    def resolve_singular_setting(*values: Setting | None) -> Setting | None:
         """
         Get the highest priority (non-None) value of the given values.
 

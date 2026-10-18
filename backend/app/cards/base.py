@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any, Callable, ClassVar, Literal
+from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -16,8 +16,8 @@ from titlecase import titlecase
 from app.logging.logger import log
 from app.magick.base import (
     Dimensions,
-    ImageMaker,
     ImageMagickCommands,
+    ImageMaker,
     ImageStack,
 )
 from app.schemas.card import CardTypeDescription, Extra
@@ -77,7 +77,7 @@ class Coordinate:
 
     def __sub__(self,
             other: 'Coordinate | tuple[float | int, float | int]',
-        ) -> 'Coordinate':
+        ) -> Self:
         """
         Subtract the given coordinates to this object, returning a new
         combination of the two.
@@ -97,7 +97,7 @@ class Coordinate:
 
     def __iadd__(self,
             other: 'Coordinate | tuple[float | int, float | int]',
-        ) -> 'Coordinate':
+        ) -> Self:
         """
         Add the given Coordinate to this one. This adds the x/y
         positions individually.
@@ -149,7 +149,7 @@ class Coordinate:
 class Line:
     """Class that defines a drawable SVG line."""
 
-    __slots__ = ('start', 'end')
+    __slots__ = ('end', 'start')
 
     def __init__(self,
             start: Coordinate | tuple[int | float, int | float],
@@ -176,19 +176,19 @@ class Line:
     def __str__(self) -> str:
         """Represent this Line as a string. This is a SVG-command."""
 
-        return f'M {str(self.start)} L {str(self.end)}'
+        return f'M {self.start!s} L {self.end!s}'
 
 
     def draw(self) -> str:
         """Draw this line."""
 
-        return f'-draw "path \'{str(self)}\'"'
+        return f'-draw "path \'{self!s}\'"'
 
 
 class Rectangle:
     """Class that defines movable SVG rectangle."""
 
-    __slots__ = ('start', 'end')
+    __slots__ = ('end', 'start')
 
     def __init__(self, start: Coordinate, end: Coordinate) -> None:
         """
@@ -219,7 +219,7 @@ class Rectangle:
         representation of the start and end coordinate.
         """
 
-        return f'{str(self.start)},{str(self.end)}'
+        return f'{self.start!s},{self.end!s}'
 
 
     @property
@@ -238,7 +238,7 @@ class Rectangle:
     def draw(self) -> str:
         """Draw this Rectangle."""
 
-        return f'-draw "rectangle {str(self)}"'
+        return f'-draw "rectangle {self!s}"'
 
 
 class Shadow:
@@ -355,7 +355,7 @@ class BaseCardType(ImageMaker, ABC):
         'Front-end description of this card type and its customization'
     ]
 
-    __slots__ = ('valid', 'blur', 'grayscale')
+    __slots__ = ('blur', 'grayscale', 'valid')
 
 
     @abstractmethod
@@ -655,8 +655,8 @@ class BaseCardType(ImageMaker, ABC):
     def add_drop_shadow(self,
             commands: ImageMagickCommands,
             shadow: str | Shadow,
-            x: int | float = 0,
-            y: int | float = 0,
+            x: float = 0,
+            y: float = 0,
             *,
             shadow_color: str = 'black',
             compose: bool = True,

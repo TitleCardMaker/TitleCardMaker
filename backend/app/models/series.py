@@ -1,11 +1,13 @@
 # pyright: reportRedeclaration=false
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
-from re import sub as regex_replace, IGNORECASE
+from re import IGNORECASE
+from re import sub as regex_replace
 from string import ascii_letters, digits
-from typing import Any, Iterator, Literal, TypedDict, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
-from sqlalchemy import ColumnElement, ForeignKey, JSON, String, event, func
+from sqlalchemy import JSON, ColumnElement, ForeignKey, String, event, func
 from sqlalchemy.ext.associationproxy import AssociationProxy, association_proxy
 from sqlalchemy.ext.hybrid import hybrid_method
 from sqlalchemy.ext.mutable import MutableDict, MutableList
@@ -23,6 +25,7 @@ from app.utils.paths import CleanPath
 
 if TYPE_CHECKING:
     from sqlalchemy.event import Events
+
     from app.models.card import Card
     from app.models.connection import Connection
     from app.models.episode import Episode
@@ -357,14 +360,14 @@ class Series(Base):
     def number_of_seasons(self) -> int:
         """Number of unique seasons in this Series' linked Episodes."""
 
-        return len(set(episode.season_number for episode in self.episodes))
+        return len({episode.season_number for episode in self.episodes})
 
 
     @property
     def season_numbers(self) -> set[int]:
         """Set of unique season numbers in this Series' linked Episodes."""
 
-        return set(episode.season_number for episode in self.episodes)
+        return {episode.season_number for episode in self.episodes}
 
 
     @property
@@ -805,7 +808,8 @@ class Series(Base):
             if ((isinstance(interface, int)
                     and library['interface_id'] == interface)
                 or (isinstance(interface, str)
-                    and library['interface'] == interface)):
+                    and library['interface'] == interface)
+            ):
                 yield library['interface_id'], library['name']
 
 

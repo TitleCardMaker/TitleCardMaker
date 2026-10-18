@@ -1,10 +1,11 @@
+from collections.abc import Callable
 from datetime import datetime
-from json import dumps, JSONEncoder
+from json import JSONEncoder, dumps
 from pathlib import Path
-from pytz import timezone as pytz_timezone
-from typing import Any, Callable, Literal, ParamSpec, Protocol, TypeVar
+from typing import Any, Literal, ParamSpec, Protocol, TypeVar
 
 from num2words import num2words
+from pytz import timezone as pytz_timezone
 from titlecase import titlecase
 
 from app.core.config import config

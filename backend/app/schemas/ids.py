@@ -3,7 +3,6 @@ from typing import Annotated
 
 from pydantic.types import StringConstraints
 
-
 EmbyID = Annotated[
     str,
     StringConstraints(

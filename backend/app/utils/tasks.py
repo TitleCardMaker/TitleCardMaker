@@ -1,13 +1,15 @@
+from collections.abc import Callable, Iterator
 from io import StringIO
-from typing import Any, Callable, Iterator, Literal, NamedTuple, ParamSpec
+from typing import Any, Literal, NamedTuple, ParamSpec
 
 import fastapi
+import starlette.background
 from rich.console import Console
 from rich.traceback import Traceback
 from sqlalchemy.orm.session import Session
-import starlette.background
 
-from app.db.database import Base as DatabaseBase, SessionLocal
+from app.db.database import Base as DatabaseBase
+from app.db.database import SessionLocal
 from app.logging.logger import log
 
 
@@ -81,7 +83,13 @@ task_queue = TaskQueue()
 """
 Which modules (and files) should be suppressed in traceback printing
 """
-import alembic, anyio, sqlalchemy, starlette, tmdbapis, tenacity  # noqa: E401, E402
+import alembic
+import anyio
+import sqlalchemy
+import starlette
+import tenacity
+import tmdbapis
+
 TracebackSuppressedPackages = [
     alembic,
     anyio,
@@ -253,12 +261,12 @@ class BackgroundTasks(starlette.background.BackgroundTasks):
         """
 
         def new_func(injector: DependencyInjector) -> None:
-            args_, kwargs_ = tuple(), {}
+            args_, kwargs_ = (), {}
             try:
                 # Re-inject any Dependencies - e.g. the SQL DB Session
                 args_, kwargs_ = injector.args, injector.kwargs
                 func(*args_, **kwargs_)
-            except Exception:
+            except Exception:  # noqa: BLE001
                 # Create Console to print rich Traceback
                 file = StringIO()
                 console = Console(file=file)
@@ -275,10 +283,10 @@ class BackgroundTasks(starlette.background.BackgroundTasks):
                 )
 
                 # Log traceback of failed Task
-                log.error((
+                log.error(
                     f'BackgroundTask {func.__name__}() failed:\n'
                     f'{file.getvalue()}'
-                ))
+                )
 
         # Original add_task creates a BackgroundTask object and adds to
         # tasks queue; replace injected objects which may be from

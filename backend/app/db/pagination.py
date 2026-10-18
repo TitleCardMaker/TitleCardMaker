@@ -1,11 +1,11 @@
 from typing import TypeVar
+
 from fastapi_pagination import Page as BasePage
 from fastapi_pagination.customization import (
     CustomizedPage,
     UseName,
-    UseParamsFields
+    UseParamsFields,
 )
-
 
 # Default Page arguments used for paginated returns
 T = TypeVar('T')

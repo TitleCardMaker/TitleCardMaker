@@ -18,13 +18,13 @@ from app.models.series import Series
 
 
 def process_rating_key(
-        db: Session,
-        plex_interface: PlexInterface,
-        key: int,
-        new_only: bool = False,
-        *,
-        snapshot: bool = True,
-    ) -> None:
+    db: Session,
+    plex_interface: PlexInterface,
+    key: int,
+    new_only: bool = False,
+    *,
+    snapshot: bool = True,
+) -> None:
     """
     Create the Title Card for the item associated with the given Plex
     Rating Key. This item can be a Show, Season, or Episode.
@@ -49,7 +49,7 @@ def process_rating_key(
     if len(details := plex_interface.get_episode_details(key)) == 0:
         raise HTTPException(
             status_code=404,
-            detail=f'Rating key {key} does not correspond to any content'
+            detail=f'Rating key {key} does not correspond to any content',
         )
     log.debug(f'Identified {len(details)} entries from Rating Key {key}')
 
@@ -62,22 +62,22 @@ def process_rating_key(
         episodes = [
             episode
             for episode in db.query(Episode)
-                .filter(episode_info.filter_conditions(Episode))
-                .all()
+            .filter(episode_info.filter_conditions(Episode))
+            .all()
             if episode.series.as_series_info == series_info
         ]
 
         # Episode does not exist, refresh episode data and try again
         if not episodes:
             # Try and find associated Series, skip if DNE
-            log.trace((
+            log.trace(
                 f'No Episode found for ({episode_info!r}) - refreshing Episode '
                 f'data'
-            ))
+            )
             series = (
                 db.query(Series)
-                    .filter(series_info.filter_conditions(Series))
-                    .first()
+                .filter(series_info.filter_conditions(Series))
+                .first()
             )
             if series is None:
                 log.debug(f'Cannot find Series for {series_info}')
@@ -89,12 +89,14 @@ def process_rating_key(
             episodes = [
                 episode
                 for episode in db.query(Episode)
-                    .filter(episode_info.filter_conditions(Episode))
-                    .all()
+                .filter(episode_info.filter_conditions(Episode))
+                .all()
                 if episode.series.as_series_info == series_info
             ]
             if not episodes:
-                log.info(f'Cannot find Episode for {series_info} {episode_info}')
+                log.info(
+                    f'Cannot find Episode for {series_info} {episode_info}'
+                )
                 continue
         elif new_only and all(ep not in new_episodes for ep in episodes):
             continue
@@ -138,15 +140,19 @@ def process_rating_key(
         # or if there is a new Card and Kometa is enabled (to avoid
         # resetting overlays unnecessarily)
         if ((new_cards or not integrate_with_kometa)
-            and episode not in episodes_to_load):
+            and episode not in episodes_to_load
+        ):
             episodes_to_load.append(episode)
             db.refresh(episode)
 
     # Load all Episodes of the same Series together
-    for series in set(episode.series for episode in episodes_to_load):
+    for series in {episode.series for episode in episodes_to_load}:
         sub_episodes = [ep for ep in episodes_to_load if ep.series == series]
         load_all_series_title_cards(
-            series, db, episodes=sub_episodes, raise_exc=False,
+            series,
+            db,
+            episodes=sub_episodes,
+            raise_exc=False,
         )
 
     if snapshot:

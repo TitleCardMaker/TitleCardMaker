@@ -3,7 +3,8 @@ from typing import TYPE_CHECKING, Any, TypedDict
 
 from num2words import num2words
 from plexapi.video import Episode as PlexEpisode
-from sqlalchemy import ColumnElement, and_, false as sql_false, func, or_, not_
+from sqlalchemy import ColumnElement, and_, func, not_, or_
+from sqlalchemy import false as sql_false
 from titlecase import titlecase
 
 from app.cards.title import Title
@@ -13,7 +14,7 @@ from app.interfaces.schemas.sonarr import EpisodeResource
 if TYPE_CHECKING:
     from app.interfaces.schemas.emby import EpisodeDetails
     from app.interfaces.schemas.jellyfin import (
-        ItemDetails as JellyfinItemDetails
+        ItemDetails as JellyfinItemDetails,
     )
     from app.models.episode import Episode
 
@@ -78,16 +79,16 @@ class EpisodeInfo(DatabaseInfoContainer):
     __slots__ = (
         'absolute_number',
         'airdate',
-        'episode_number',
         'emby_id',
+        'episode_number',
         'imdb_id',
         'jellyfin_id',
         'plex_id',
         'season_number',
+        'title',
         'tmdb_id',
         'tvdb_id',
         'tvrage_id',
-        'title',
     )
 
 

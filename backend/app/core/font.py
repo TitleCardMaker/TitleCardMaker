@@ -1,10 +1,10 @@
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
-from app.dependencies import get_imagemagick_interface
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.dependencies import get_imagemagick_interface
 from app.logging.logger import log
 from app.models.episode import Episode
 from app.models.font import Font

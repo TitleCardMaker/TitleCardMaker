@@ -4,7 +4,6 @@ from typing import Literal
 
 from app.schemas.base import Base
 
-
 LogLevel = Literal['TRACE', 'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']
 
 class LogEntry(Base):

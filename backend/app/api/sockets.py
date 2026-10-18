@@ -2,12 +2,12 @@ import asyncio
 
 from fastapi import (
     APIRouter,
+    Query,
     WebSocket,
     WebSocketDisconnect,
-    Query,
 )
-from app.logging.logger import log, ACTIVE_WEBSOCKETS
 
+from app.logging.logger import ACTIVE_WEBSOCKETS, log
 
 router = APIRouter(tags=['WebSockets'])
 
@@ -55,5 +55,5 @@ async def open_log_websocket(
     finally:
         try:
             await websocket.close()
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             pass 

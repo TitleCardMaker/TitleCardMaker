@@ -35,9 +35,9 @@ from app.models.loaded import Loaded
 from app.models.series import Library, Series
 from app.models.template import Template
 from app.schemas.base import BaseCardModel
-from app.schemas.font import DefaultFont
 from app.schemas.card import NewTitleCard
 from app.schemas.card_type import LocalCardTypeModels
+from app.schemas.font import DefaultFont
 from app.settings import settings
 from app.utils.fstring import FormatString
 from app.utils.paths import CleanPath
@@ -63,10 +63,10 @@ def create_all_title_cards() -> None:
                     except HTTPException:
                         log.exception(f'Cannot refresh Episode data of {series}')
                 else:
-                    log.trace((
+                    log.trace(
                         f'{series} is unmonitored, not refreshing Episode '
                         f'data'
-                    ))
+                    )
 
                 # Set watch statuses of all Episodes
                 try:
@@ -92,10 +92,10 @@ def create_all_title_cards() -> None:
                         )
                     db.commit()
                 else:
-                    log.trace((
+                    log.trace(
                         f'{series} is unmonitored, skipping Source Image '
                         f'selection'
-                    ))
+                    )
 
                 # Create Cards for all Episodes
                 for episode in series.episodes:
@@ -116,10 +116,10 @@ def create_all_title_cards() -> None:
                 failures += 1
                 log.exception('Database is busy, sleeping..')
                 sleep(30)
-            except Exception as exc:
+            except Exception:
                 if failures > 10:
                     log.critical('Many errors have occurred - exiting')
-                    raise exc
+                    raise
 
                 failures += 1
                 log.exception('Error ocurred while processing Series')
@@ -239,11 +239,11 @@ def get_active_card_identifiers(db: Session) -> set[str]:
         Get all unique card types for the given model.
         """
 
-        return set(
+        return {
             obj[0]
             for obj in db.query(model.card_type).distinct().all()
             if obj[0] is not None
-        )
+        }
 
     # Get all card types globally, from Templates, Series, and Episodes
     return (
@@ -790,10 +790,10 @@ def resolve_card_settings(
     if (CardClass.CardConfig.uses_source_images
         and require_source_image
         and not card_settings['source_file'].exists()):
-        log.debug((
+        log.debug(
             f'{episode} Card source image ({card_settings["source_file"]}) is '
             f'missing'
-        ))
+        )
         raise MissingSourceImage
 
     # Get card folder
@@ -883,9 +883,9 @@ def create_episode_card(
     series = episode.series
     try:
         card_settings = resolve_card_settings(episode, library)
-    except (HTTPException, InvalidCardSettings) as exc:
+    except (HTTPException, InvalidCardSettings):
         if raise_exc:
-            raise exc
+            raise
         return None
 
     # Get a validated card class, and card type Pydantic model
@@ -946,10 +946,10 @@ def create_episode_card(
         )
         different = True
     elif card.source_file != existing_card.source_file:
-        log.trace((
+        log.trace(
             f'{episode}.source_file = {existing_card.source_file} -> '
             f'{card.source_file}'
-        ))
+        )
         different = True
     else:
         for attr in existing_card.model_json:
@@ -961,10 +961,10 @@ def create_episode_card(
             for attr, new_val in new_model_json.items():
                 if (not attr.endswith('_rotation_angle')
                     and str(new_val) != str(_get_existing(attr))):
-                    log.trace((
+                    log.trace(
                         f'{episode}.{attr} = {_get_existing(attr)!r} -> '
                         f'{new_val!r}'
-                    ))
+                    )
                     different = True
                     break
 

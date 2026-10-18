@@ -17,21 +17,21 @@ from app.core.episodes import (
     set_episode_ids,
     update_episode_config,
 )
+from app.db.pagination import Page
 from app.db.query import (
     get_all_templates,
     get_connection,
     get_episode,
-    get_series
+    get_series,
 )
-from app.db.pagination import Page
+from app.db.users import get_current_user
 from app.dependencies import (
+    InterfaceGroup,
     get_database,
     get_emby_interfaces,
     get_jellyfin_interfaces,
     get_plex_interfaces,
-    InterfaceGroup,
 )
-from app.db.users import get_current_user
 from app.interfaces.v2 import (
     EmbyInterface,
     JellyfinInterface,
@@ -50,9 +50,8 @@ from app.schemas.episode import (
     NewEpisode,
     ReducedEpisodeData,
     SimplifiedEpisodeData,
-    UpdateEpisode
+    UpdateEpisode,
 )
-
 
 episodes_router = APIRouter(
     prefix='/episodes',

@@ -1,21 +1,14 @@
 from string import printable, punctuation, whitespace
 from typing import Literal
 
-from fastapi import (
-    APIRouter,
-    Body,
-    Depends,
-    HTTPException,
-    Query,
-    UploadFile
-)
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session
 from unidecode import unidecode
 
 from app.core.font import delete_font_files, get_missing_characters
 from app.db.query import get_font
-from app.dependencies import get_database
 from app.db.users import get_current_user
+from app.dependencies import get_database
 from app.logging.logger import log
 from app.models.episode import Episode
 from app.models.font import Font
@@ -23,10 +16,9 @@ from app.schemas.font import (
     FontAnalysis,
     NamedFont,
     NewNamedFont,
-    UpdateNamedFont
+    UpdateNamedFont,
 )
 from app.settings import settings
-
 
 """Common character replacements to try when querying replacements"""
 COMMON_REPLACEMENTS = {
@@ -263,57 +255,57 @@ def get_suggested_font_replacements(
     # globally specified, query all Episode titles and translations
     if font_id in settings.default_fonts.values():
         titles: set[str] = (
-            set(val[0] for val in db.query(Episode.title).all())
-            | set(
+            {val[0] for val in db.query(Episode.title).all()}
+            | {
                 translation
                 for val in db.query(Episode.translations).all()
                 for key, translation in val[0].items()
                 if key == 'preferred_title'
-            )
+            }
         )
     # Font is not globally specified, query only associated objects
     else:
         titles = (
             # Episode titles using this Font
-            set(episode.title for episode in font.episodes)
-            | set(
+            {episode.title for episode in font.episodes}
+            | {
                 # Translated titles using this Font
                 translation
                 for episode in font.episodes
                 for key, translation in episode.translations.items()
                 if key == 'preferred_title'
-            ) | set(
+            } | {
                 # Episode titles of Series using this Font
                 episode.title
                 for series in font.series
                 for episode in series.episodes
-            ) | set(
+            } | {
                 # Translated titles of Series using this Font
                 translation
                 for series in font.series
                 for episode in series.episodes
                 for key, translation in episode.translations.items()
                 if key == 'preferred_title'
-            ) | set(
+            } | {
                 # Episode titles using Templates using this Font
                 episode.title
                 for template in font.templates
                 for episode in template.episodes
-            ) | set(
+            } | {
                 # Translated titles of Templates using this Font
                 translation
                 for template in font.templates
                 for episode in template.episodes
                 for key, translation in episode.translations.items()
                 if key == 'preferred_title'
-            ) | set(
+            } | {
                 # Episode titles whose Series are using Templates using
                 # this Font
                 episode.title
                 for template in font.templates
                 for series in template.series
                 for episode in series.episodes
-            ) | set(
+            } | {
                 # Translated titles of Episodes of Series using
                 # Templates using this Font
                 translation
@@ -322,7 +314,7 @@ def get_suggested_font_replacements(
                 for episode in series.episodes
                 for key, translation in episode.translations.items()
                 if key == 'preferred_title'
-            )
+            }
         )
 
     # Get all (non-whitespace) letters in these titles, add base printables

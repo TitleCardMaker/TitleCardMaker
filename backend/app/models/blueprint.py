@@ -2,14 +2,13 @@
 from datetime import datetime
 
 from sqlalchemy import Column, ForeignKey, Table, func
-from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.ext.hybrid import hybrid_property
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import BlueprintBase, regex_replace
+from app.info.series import SeriesInfo
 from app.schemas.blueprint import ImportBlueprint
 from app.schemas.series import NewSeries
-from app.info.series import SeriesInfo
-
 
 """
 The following SQL tables should not be a part of the primary SQL Base

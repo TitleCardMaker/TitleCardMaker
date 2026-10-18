@@ -25,7 +25,7 @@ def snapshot_database() -> None:
     try:
         with next(get_database()) as db:
             take_snapshot(db)
-    except Exception:
+    except Exception:  # noqa: BLE001
         log.exception('Failed to take snapshot')
 
 

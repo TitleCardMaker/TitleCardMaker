@@ -1,19 +1,22 @@
+from collections.abc import Iterable
 from pathlib import Path
-from re import sub as re_sub, IGNORECASE
-from typing import Any, Iterable, TYPE_CHECKING
+from re import IGNORECASE
+from re import sub as re_sub
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import JSON, String, event
 from sqlalchemy.ext.mutable import MutableList
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import Base
-from app.logging.logger import log # noqa: F401
+from app.logging.logger import log  # noqa: F401
 from app.schemas.blueprint import BlueprintFont
 from app.schemas.font import TitleCase
 from app.settings import settings
 
 if TYPE_CHECKING:
     from sqlalchemy.event import Events
+
     from app.models.episode import Episode
     from app.models.series import Series
     from app.models.template import Template

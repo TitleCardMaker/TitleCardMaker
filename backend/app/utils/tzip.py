@@ -1,5 +1,6 @@
 from pathlib import Path
-from shutil import copy as copy_file, make_archive as zip_directory
+from shutil import copy as copy_file
+from shutil import make_archive as zip_directory
 from time import sleep
 
 from fastapi import BackgroundTasks
@@ -71,9 +72,9 @@ class TemporaryZip:
         log.debug(f'Deleted "{file}"')
 
         # Delete zip directory contents
-        for file in directory.glob('*'):
-            file.unlink(missing_ok=True)
-            log.debug(f'Deleted "{file}"')
+        for dfile in directory.glob('*'):
+            dfile.unlink(missing_ok=True)
+            log.debug(f'Deleted "{dfile}"')
 
         # Delete zip directory
         directory.rmdir()

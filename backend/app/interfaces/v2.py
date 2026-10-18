@@ -2,36 +2,35 @@ from typing import Union
 
 from .emby import EmbyInterface
 from .jellyfin import JellyfinInterface
-from .plex import PlexInterface
 from .magick import ImageMagickInterface
+from .plex import PlexInterface
 from .sonarr import SonarrInterface
 from .tautulli import TautulliInterface
 from .tmdb import TMDbInterface
 from .tvdb import TVDbInterface
 
+type AnyInterface = (
+    EmbyInterface
+    | JellyfinInterface
+    | PlexInterface
+    | SonarrInterface
+    | TMDbInterface
+    | TVDbInterface
+)
 
-type AnyInterface = Union[
-    EmbyInterface,
-    JellyfinInterface,
-    PlexInterface,
-    SonarrInterface,
-    TMDbInterface,
-    TVDbInterface,
-]
+type EpisodeDataSourceInterface = (
+    EmbyInterface
+    | JellyfinInterface
+    | PlexInterface
+    | SonarrInterface
+    | TMDbInterface
+)
 
-type EpisodeDataSourceInterface = Union[
-    EmbyInterface,
-    JellyfinInterface,
-    PlexInterface,
-    SonarrInterface,
-    TMDbInterface,
-]
-
-type MediaServerInterface = Union[
-    EmbyInterface,
-    JellyfinInterface,
-    PlexInterface,
-]
+type MediaServerInterface = (
+    EmbyInterface
+    | JellyfinInterface
+    | PlexInterface
+)
 
 __all__ = [
     'AnyInterface',
@@ -42,7 +41,7 @@ __all__ = [
     'MediaServerInterface',
     'PlexInterface',
     'SonarrInterface',
-    'TautulliInterface',
     'TMDbInterface',
     'TVDbInterface',
+    'TautulliInterface',
 ]

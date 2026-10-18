@@ -4,11 +4,12 @@ from sqlalchemy.orm import Session
 from app.core.cards import refresh_remote_card_types
 from app.core.settings import (
     apply_card_type_blur_profiles,
-    get_episode_data_sources
+    get_episode_data_sources,
 )
 from app.db.query import get_font, get_template
 from app.db.users import get_current_user
 from app.dependencies import get_database
+from app.logging.logger import log
 from app.models.connection import Connection
 from app.schemas.preferences import (
     EpisodeDataSourceToggle,
@@ -16,9 +17,7 @@ from app.schemas.preferences import (
     Preferences,
     UpdatePreferences,
 )
-from app.logging.logger import log
 from app.settings import settings
-
 
 # Create sub router for all /settings API requests
 settings_router = APIRouter(

@@ -4,8 +4,6 @@ from typing import (
     TYPE_CHECKING,
     Annotated,
     Any,
-    Generic,
-    TypeAlias,
     TypeVar,
     get_args,
     get_origin,
@@ -14,17 +12,16 @@ from typing import (
 
 from app.utils.version import Version
 
-
 _ExcludedText = 'Excluded from JSON serialization'
 
 T = TypeVar('T')
 if TYPE_CHECKING:
     # If type checking, tell the checker to treat SerializationExclusion
     # as a a transparent type alias to Annotated
-    SerializationExclusion: TypeAlias = Annotated[T, _ExcludedText]
+    type SerializationExclusion = Annotated[T, _ExcludedText]
 else:
     # In runtime, add the excluded text metadata to the type annotation
-    class SerializationExclusion(Generic[T]):
+    class SerializationExclusion[T]:
         """
         A typing annotation "class" for marking a Key as being excluded from
         JSON serialization.

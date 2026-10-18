@@ -1,14 +1,14 @@
 from typing import Any
 
+from app.cards.types import *
 from app.schemas.base import (
     Base,
     BaseCardModel,
-    BaseCardTypeAllText, # noqa: F401
-    BaseCardTypeCustomFontAllText, # noqa: F401
-    BaseCardTypeCustomFontNoText, # noqa: F401
+    BaseCardTypeAllText,  # noqa: F401
+    BaseCardTypeCustomFontAllText,  # noqa: F401
+    BaseCardTypeCustomFontNoText,  # noqa: F401
     DictKey,
 )
-from app.cards.types import *
 
 
 class Extra(Base):

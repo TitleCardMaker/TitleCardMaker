@@ -4,7 +4,6 @@ from typing import Any, Literal, TypeVar, overload
 
 from app.logging.logger import log
 
-
 type ConnectionID = int | tuple[int, str]
 DatabaseID = TypeVar('DatabaseID', str, int)
 IDType = TypeVar('IDType', str, int)
@@ -476,10 +475,10 @@ class DatabaseInfoContainer(ABC):
                 try:
                     setattr(self, attribute, type_(value))
                 except ValueError:
-                    log.exception((
+                    log.exception(
                         f'Invalid ID {attribute} of {value} - cannot be '
                         f'converted to type {type_}'
-                    ))
+                    )
 
         return None
 
@@ -625,10 +624,10 @@ class DatabaseInfoContainer(ABC):
             # If this is an InterfaceID, combine
             if isinstance((attr_val := getattr(self, attr)), InterfaceID):
                 if attr_val.lt(getattr(other, attr)):
-                    log.trace((
+                    log.trace(
                         f'Merging {attr} <-- {getattr(self, attr)!r} + '
                         f'{getattr(other, attr)!r}'
-                    ))
+                    )
                     setattr(
                         self,
                         attr,
@@ -638,7 +637,7 @@ class DatabaseInfoContainer(ABC):
             elif not getattr(self, attr) and getattr(other, attr):
                 setattr(self, attr, getattr(other, attr))
 
-        return None
+        return None  # noqa: PLR1711
 
 
     def reset_id(self, id_: str) -> None:

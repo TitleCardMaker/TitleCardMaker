@@ -1,30 +1,33 @@
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
-from re import IGNORECASE, compile as re_compile, Pattern
+from re import IGNORECASE, Pattern
+from re import compile as re_compile
 from typing import (
     TYPE_CHECKING,
     Annotated,
     Any,
-    Callable,
     ClassVar,
     Literal,
     NamedTuple,
-    Union,
-    cast
+    cast,
 )
 
 from fastapi import HTTPException
 from PIL import Image
 from plexapi.exceptions import PlexApiException
 from plexapi.library import LibrarySection as PlexLibrary
-from plexapi.video import Episode as PlexEpisode, Season as PlexSeason
-from plexapi.server import PlexServer, NotFound, Unauthorized
+from plexapi.server import NotFound, PlexServer, Unauthorized
+from plexapi.video import Episode as PlexEpisode
+from plexapi.video import Season as PlexSeason
 from plexapi.video import Show as PlexShow
 from requests.exceptions import (
     ConnectionError as PlexConnectionError,
+)
+from requests.exceptions import (
     ReadTimeout,
 )
-from tenacity import retry, stop_after_attempt, wait_fixed, wait_exponential
+from tenacity import retry, stop_after_attempt, wait_exponential, wait_fixed
 
 from app.core.config import config
 from app.info.episode import EpisodeInfo
@@ -80,12 +83,12 @@ def catch_and_log(
             except PlexApiException:
                 log.exception(message)
                 return default
-            except (ReadTimeout, PlexConnectionError) as exc:
+            except (ReadTimeout, PlexConnectionError):
                 log.exception('Plex API has timed out, DB might be busy')
-                raise exc
-            except Exception as exc:
+                raise
+            except Exception:
                 log.exception('Uncaught exception')
-                raise exc
+                raise
         return inner
     return decorator
 
@@ -266,10 +269,10 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
             pass
 
         # Not found, return None
-        log.warning((
+        log.warning(
             f'Series "{series_info}" was not found under '
             f'library "{library.title}" in Plex'
-        ))
+        )
         return None
 
 
@@ -404,10 +407,10 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
             plex_episode = cast(PlexEpisode, plex_episode)
             if (plex_episode.parentIndex is None
                 or plex_episode.index is None):
-                log.warning((
+                log.warning(
                     f'Episode {plex_episode} of {series_info} in '
                     f'"{library_name}" has no index - skipping'
-                ))
+                )
                 continue
 
             # Skip temp titles if title matching and within 2 days of airing
@@ -415,11 +418,12 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
             if (not series_info.match_titles
                 and airdate is not None
                 and self.__TEMP_IGNORE_REGEX.match(plex_episode.title)
-                and airdate + timedelta(days=2) > datetime.now()):
-                log.debug((
+                and airdate + timedelta(days=2) > datetime.now()
+            ):
+                log.debug(
                     f'Temporarily ignoring {plex_episode.seasonEpisode.upper()}'
                     f' of {series_info} - placeholder title'
-                ))
+                )
                 continue
 
             # Create a new EpisodeInfo, add to list
@@ -719,18 +723,18 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
 
         # Verify this Episode does not have the Kometa overlay label
         if any(label.tag in bad_labels for label in plex_episode.labels):
-            log.debug((
+            log.debug(
                 f'{series_info} {episode_info} Cannot use Plex thumbnail, has '
                 f'existing Overlay or Title Card'
-            ))
+            )
             return None
 
         # Check that the Episode's thumbnail is valid
         if not plex_episode.thumb:
-            log.warning((
+            log.warning(
                 f'{series_info} {episode_info} cannot use Plex image, this '
                 'episode does not have a valid thumbnail'
-            ))
+            )
             return None
 
         # If proxying, use API redirect URL; token will be embedded by endpoint
@@ -852,10 +856,10 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
     def load_title_cards(self,
             library_name: str,
             series_info: SeriesInfo,
-            episode_and_cards: Union[
-                list[tuple['Episode', 'Card']],
-                list[tuple['Episode', 'Card', int]],
-            ],
+            episode_and_cards: (
+                list[tuple['Episode', 'Card']]
+                | list[tuple['Episode', 'Card', int]],
+            ),
         ) -> list[tuple['Episode', 'Card']]:
         """
         Load the title cards for the given Series and Episodes.
@@ -913,10 +917,10 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
                 if plex_matches:
                     matched_episodes.append((plex_matches[0], episode, card))
                 else:
-                    log.warning((
+                    log.warning(
                         f'Unable to find associated Episode for {episode} '
                         f'({ep_info!r})'
-                    ))
+                    )
 
         # No Episodes were found in Plex, exit
         if not matched_episodes:
@@ -947,11 +951,11 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
 
                 # Upload card
                 self.__retry_upload(plex_episode, image.resolve())
-                log.debug((
+                log.debug(
                     f'{series_info} {plex_episode.seasonEpisode} loaded Card '
                     f'"{image.name}" into "{library_name}"'
-                ))
-            except Exception:
+                )
+            except Exception:  # noqa: BLE001
                 log.exception(
                     f'Unable to upload {image.resolve()} to {series_info}'
                 )
@@ -984,7 +988,8 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
 
         if (not posters
             or not (library := self.__get_library(library_name))
-            or not (series := self.__get_series(library, series_info))):
+            or not (series := self.__get_series(library, series_info))
+        ):
             return None
 
         for season in series.seasons():
@@ -1014,7 +1019,7 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
                 log.debug(
                     f'{series_info} loaded poster into season {season.index}'
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001
                 log.exception(
                     f'Failed to upload {poster} to season {season.index}'
                 )
@@ -1062,7 +1067,7 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
                 series.removeLabel(['Overlay'])
                 log.trace(f'Removed "Overlay" label from {series}')
             log.debug(f'{series_info} loaded poster')
-        except Exception:
+        except Exception:  # noqa: BLE001
             log.exception(f'Failed to upload "{image}" to {series_info}')
 
         return None
@@ -1107,7 +1112,7 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
                 series.removeLabel(['Overlay'])
                 log.trace(f'Removed "Overlay" label from {series}')
             log.debug(f'{series_info} loaded background')
-        except Exception:
+        except Exception:  # noqa: BLE001
             log.exception(f'Failed to upload "{image}" to {series_info}')
 
         return None
@@ -1211,7 +1216,7 @@ class PlexInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
             log.warning(f'No item with rating key {rating_key} exists')
         except (ValueError, AssertionError):
             log.warning(f'Item with rating key {rating_key} has no year')
-        except Exception:
+        except Exception:  # noqa: BLE001
             log.exception(f'Rating key {rating_key} has some error')
 
         # Error occurred, return empty list

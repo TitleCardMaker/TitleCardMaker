@@ -6,8 +6,8 @@ from requests import JSONDecodeError, get
 
 from app.core.config import config
 from app.logging.logger import log
-from app.settings import settings
 from app.schemas.card import LocalCardType, RemoteCardType
+from app.settings import settings
 from app.utils.version import Version
 
 
@@ -94,7 +94,7 @@ def get_remote_cards() -> list[RemoteCardType]:
     except JSONDecodeError:
         log.exception('Error decoding remote card types')
         return []
-    except Exception:
+    except Exception:  # noqa: BLE001
         log.exception('Error getting remote card types')
         return []
 

@@ -1,5 +1,7 @@
 from datetime import datetime
-from json import dump as json_dump, dumps as json_dumps, load as json_load
+from json import dump as json_dump
+from json import dumps as json_dumps
+from json import load as json_load
 from pathlib import Path
 from pickle import Unpickler
 from typing import Annotated, Any, Literal
@@ -7,14 +9,14 @@ from typing import Annotated, Any, Literal
 from app.cards.base import BaseCardType
 from app.cards.loader import RemoteCardType
 from app.cards.types import BUILTIN_CARD_TYPES
-from app.core.config import AppConfig, config as app_config
+from app.core.config import AppConfig
+from app.core.config import config as app_config
 from app.info.episode import EpisodeInfo
 from app.interfaces.magick import ImageMagickInterface
 from app.logging.logger import log
 from app.schemas.preferences import CardExtension, Style
 from app.utils.fstring import FormatString
 from app.utils.serialization import SerializationExclusion, SerializationMixin
-
 
 MediaSource = Literal['Emby', 'Jellyfin', 'Plex']
 
@@ -241,7 +243,7 @@ class Settings(SerializationMixin):
                     f'settings file ({pickle_file})'
                 )
             # Continue with default settings if migration fails
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 log.exception(f'Error occurred while migrating from pickle file: {e}')
         # Load from JSON if it exists
         elif json_file.exists():
@@ -267,7 +269,7 @@ class Settings(SerializationMixin):
                         else:
                             setattr(self, key, value)
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 log.exception(f'Error occurred while loading JSON settings: {e}')
 
         # Set boot time
@@ -281,12 +283,12 @@ class Settings(SerializationMixin):
             try:
                 data = self._serialize()
                 with self._preferences_file.open('w') as f:
-                    log.trace((
+                    log.trace(
                         f'Saving global settings:\n'
                         f'{json_dumps(data, indent=2, sort_keys=True)}'
-                    ))
+                    )
                     json_dump(data, f, indent=2, sort_keys=True)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 log.exception(f'Error occurred while saving JSON settings: {e}')
 
 
@@ -361,10 +363,10 @@ class Settings(SerializationMixin):
             )
             if interface.validate_interface():
                 self.use_magick_prefix = use_magick
-                log.debug((
+                log.debug(
                     f'Using "{prefix}" ImageMagick command prefix in '
                     + ('the primary thread' if use_magick else 'all threads')
-                ))
+                )
                 return
             interface.print_command_history()
 
@@ -437,8 +439,6 @@ settings: Annotated[Settings, 'Global settings instance'] = Settings()
 def reset_settings() -> Settings:
     """Reset the settings to their default values."""
 
-    global settings
-
     # Delete the preferences file
     if settings._preferences_file and settings._preferences_file.exists():
         settings._preferences_file.unlink(missing_ok=True)
@@ -461,7 +461,7 @@ def reset_settings() -> Settings:
             continue
 
         # Skip callable attributes (methods) - only copy data attributes
-        if callable((attr_value := getattr(default_settings, attr_name))):
+        if callable(attr_value := getattr(default_settings, attr_name)):
             continue
         if not attr_name.startswith('_') and hasattr(settings, attr_name):
             setattr(settings, attr_name, attr_value)

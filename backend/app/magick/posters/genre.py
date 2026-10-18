@@ -2,9 +2,9 @@ from pathlib import Path
 
 from pydantic import BaseModel, FilePath
 
-from app.magick.base import ImageMaker, ImageMagickCommands
-from app.magick.cli import add_poster_cli
 from app.logging.logger import log
+from app.magick.base import ImageMagickCommands, ImageMaker
+from app.magick.cli import add_poster_cli
 from app.schemas.base import Base, FontSize
 
 
@@ -85,10 +85,10 @@ class GenreMaker(ImageMaker):
 
         # If the source file doesn't exist, exit
         if not self.source.exists():
-            log.error((
+            log.error(
                 f'Cannot create genre card - "{self.source.resolve()}" does '
                 f'not exist.'
-            ))
+            )
             return None
 
         # Create the output directory and any necessary parents

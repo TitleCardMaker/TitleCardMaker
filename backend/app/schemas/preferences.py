@@ -1,5 +1,3 @@
-# pylint: disable=missing-class-docstring,missing-function-docstring,no-self-argument
-# pyright: reportInvalidTypeForm=false
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal
@@ -14,13 +12,12 @@ from pydantic import (
 )
 
 from app.schemas.base import (
+    UNSPECIFIED,
     Base,
     ImageSource,
     InterfaceType,
-    UNSPECIFIED,
 )
 from app.utils.fstring import FormatString
-
 
 """
 Match local identifiers (A-Z and any character), remote card types

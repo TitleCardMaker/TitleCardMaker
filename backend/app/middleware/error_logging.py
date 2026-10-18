@@ -1,20 +1,19 @@
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from io import StringIO
-from typing import Callable
 
 from fastapi import Request, Response
 from rich.console import Console
 from rich.traceback import Traceback
 
-from app.logging.logger import log
-from app.core.config import config
 import app.utils.tasks
+from app.core.config import config
+from app.logging.logger import log
 
 
 async def log_internal_server_errors(
-        request: Request,
-        call_next: Callable[[Request], Awaitable[Response]],
-    ) -> Response:
+    request: Request,
+    call_next: Callable[[Request], Awaitable[Response]],
+) -> Response:
     """
     Middleware to log "enhanced" tracebacks for all uncaught exceptions
     (e.g. internal server errors). This middleware MUST be the last one
@@ -24,7 +23,7 @@ async def log_internal_server_errors(
     # Perform request
     try:
         response = await call_next(request)
-    except Exception as exc:
+    except Exception:
         output = StringIO()
         console = Console(file=output)
         width = (config.CONSOLE_LOG_WIDTH or Console().size.width) - 20
@@ -41,6 +40,6 @@ async def log_internal_server_errors(
         )
         # Try and use contextual logger if attached to Request state
         log.exception(f'Internal Server Error\n{output.getvalue()}')
-        raise exc
+        raise
 
     return response 

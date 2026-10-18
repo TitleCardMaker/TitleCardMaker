@@ -26,7 +26,6 @@ from app.schemas.statistic import (
 )
 from app.settings import settings
 
-
 statistics_router = APIRouter(
     prefix='/statistics',
     tags=['Statistics'],
@@ -209,7 +208,7 @@ def get_snapshots(
     dependencies=[Depends(get_current_user)],
 )
 def get_task_durations(
-        after: datetime = Query(default=datetime.now() - timedelta(days=7)),
+        after: datetime = Query(default_factory=lambda: datetime.now() - timedelta(days=7)),
         task_name: str | None = Query(default=None),
         db: Session = Depends(get_database),
     ) -> list[Duration]:

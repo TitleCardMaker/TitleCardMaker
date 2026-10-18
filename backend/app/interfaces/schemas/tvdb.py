@@ -224,7 +224,7 @@ class RemoteIDSearchResult(BaseModel):
     data: list[SearchByRemoteIdResult] | None = None
 
 class SeriesEpisodeData(BaseModel):
-    series: SeriesBaseRecord
+    # series: SeriesBaseRecord # Not needed when querying episode data
     episodes: list[EpisodeBaseRecord]
 
 class SeriesEpisodeResponse(BaseModel):

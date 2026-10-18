@@ -1,15 +1,16 @@
 from datetime import datetime
 from pathlib import Path
 from shutil import copy as file_copy
-from sqlite3 import connect, OperationalError
+from sqlite3 import OperationalError, connect
 from typing import NamedTuple
 
 from fastapi import HTTPException
 
-from app.core.config import CONFIG_ROOT, config as app_config
+from app.core.config import CONFIG_ROOT
+from app.core.config import config as app_config
+from app.logging.logger import log
 from app.schemas.preferences import DatabaseBackup, SettingsBackup, SystemBackup
 from app.settings import settings
-from app.logging.logger import log
 from app.utils.version import Version
 
 
@@ -200,10 +201,10 @@ def list_available_backups() -> list[SystemBackup]:
         # Skip if there's no version or schema
         if (not (schema := _parse_schema_version(database))
             or not (version := _parse_version_number(settings_file))):
-            log.debug((
+            log.debug(
                 f'Unable to identify database schema or version from '
                 f'"{subfolder}'
-            ))
+            )
             continue
 
         backups.append(SystemBackup(

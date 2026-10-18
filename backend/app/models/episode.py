@@ -1,8 +1,8 @@
 from datetime import datetime
 from pathlib import Path
-from typing import Any, TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
 
-from sqlalchemy import Column, ForeignKey, String, JSON, func
+from sqlalchemy import JSON, Column, ForeignKey, String, func
 from sqlalchemy.ext.associationproxy import AssociationProxy, association_proxy
 from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import Mapped, mapped_column, object_session, relationship
@@ -344,10 +344,10 @@ class Episode(Base):
         changed = False
         for id_type, id_ in info.ids.items():
             if id_ and getattr(self, id_type) != id_:
-                log.debug((
+                log.debug(
                     f'Episode[{self.id}].{id_type} = {getattr(self, id_type)} '
                     f'-> {id_}'
-                ))
+                )
                 setattr(self, id_type, id_)
                 changed = True
 
@@ -372,25 +372,25 @@ class Episode(Base):
 
         # Update indices
         if self.season_number != episode_info.season_number:
-            log.debug((
+            log.debug(
                 f'{self} updating season number ({self.season_number} -> '
                 f'{episode_info.season_number})'
-            ))
+            )
             self.season_number = episode_info.season_number
             changed = True
         if self.episode_number != episode_info.episode_number:
-            log.debug((
+            log.debug(
                 f'{self} updating episode number ({self.episode_number} -> '
                 f'{episode_info.episode_number})'
-            ))
+            )
             self.episode_number = episode_info.episode_number
             changed = True
         if (episode_info.absolute_number is not None
             and self.absolute_number != episode_info.absolute_number):
-            log.debug((
+            log.debug(
                 f'{self} updating absolute number ({self.absolute_number} -> '
                 f'{episode_info.absolute_number})'
-            ))
+            )
             self.absolute_number = episode_info.absolute_number
             changed = True
 
@@ -546,10 +546,10 @@ class Episode(Base):
             current = self.watched_statuses.get(key)
             self.watched_statuses[key] = status.status
             if current != status.status:
-                log.trace((
+                log.trace(
                     f'{self} updating watched status ({current} -> '
                     f'{status.status})'
-                ))
+                )
 
             return current != status.status
 

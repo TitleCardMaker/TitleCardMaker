@@ -1,19 +1,19 @@
 from datetime import datetime, timedelta
 from typing import Annotated, Any, ClassVar
-from urllib.parse import quote as url_quote, urlencode
+from urllib.parse import quote as url_quote
+from urllib.parse import urlencode
 
 from fastapi import HTTPException
 from pydantic import ValidationError
 
+from app.info.episode import EpisodeInfo
+from app.info.series import SeriesInfo
 from app.interfaces.base import (
     EpisodeDataSource,
     Interface,
     SearchResult,
     WatchedStatus,
 )
-from app.interfaces.web import WebInterface
-from app.info.episode import EpisodeInfo
-from app.info.series import SeriesInfo
 from app.interfaces.schemas.tvdb import (
     ArtType,
     ArtworkExtendedRecord,
@@ -32,6 +32,7 @@ from app.interfaces.schemas.tvdb import (
     SeriesExtendedRecord,
 )
 from app.interfaces.testing import testing_override
+from app.interfaces.web import WebInterface
 from app.logging.logger import log
 
 
@@ -154,10 +155,10 @@ class TVDbInterface(EpisodeDataSource, WebInterface, Interface):
             raise ValueError('Unable to generate TVDb API token')
 
         if auth.status == 'failure' or auth.data is None or not auth.data.token:
-            log.debug((
+            log.debug(
                 f'Authentication failed [{response.status_code}] - '
                 f'{auth.message or response.text}'
-            ))
+            )
             raise ValueError('API key is invalid')
 
         return auth.data.token
@@ -331,12 +332,12 @@ class TVDbInterface(EpisodeDataSource, WebInterface, Interface):
         # Make request
         try:
             response = SeriesEpisodeResponse.model_validate(
-                self.get((
+                self.get(
                     f'{self.__ROOT_API_URL}/series/{tvdb_id}/episodes/'
                     f'{self._order_type}?{params}'
-                ))
+                )
             )
-        except (ValidationError, Exception):
+        except (ValidationError, Exception):  # noqa: BLE001
             log.exception(f'Failed to query episode {episode_info} on TVDb')
             return None
 
@@ -364,13 +365,15 @@ class TVDbInterface(EpisodeDataSource, WebInterface, Interface):
             """Query the episodes on the given page number"""
 
             try:
+                # Query the English translation of episode data; this
+                # should eventually become a configurable option
                 return SeriesEpisodeResponse.model_validate(
-                    self.get((
+                    self.get(
                         f'{self.__ROOT_API_URL}/series/{tvdb_id}/episodes'
-                        f'/{self._order_type}?page={page}'
-                    ))
+                        f'/{self._order_type}/eng?page={page}'
+                    )
                 ).data.episodes or []
-            except Exception:
+            except Exception:  # noqa: BLE001
                 log.exception(
                     f'Failed to query episodes for {tvdb_id} on page {page}'
                 )
@@ -729,10 +732,10 @@ class TVDbInterface(EpisodeDataSource, WebInterface, Interface):
         # Skip dimension check if requirements are >640p since TVDb
         # never has images of that quality
         if self.minimum_source_width > 640 or self.minimum_source_height > 360:
-            log.debug((
+            log.debug(
                 f'TVDb images for "{series_info}" {episode_info} do not meet '
                 f'dimensional requirements'
-            ))
+            )
             return None
 
         # Verify image meets dimensional requirements
@@ -741,10 +744,10 @@ class TVDbInterface(EpisodeDataSource, WebInterface, Interface):
             and height >= self.minimum_source_height):
             return image_url
 
-        log.debug((
+        log.debug(
             f'TMDb images for "{series_info}" {episode_info} do not meet '
             f'dimensional requirements'
-        ))
+        )
         return None
 
 
@@ -773,10 +776,10 @@ class TVDbInterface(EpisodeDataSource, WebInterface, Interface):
 
         try:
             return EpisodeTranslationResponse.model_validate(
-                self.get((
+                self.get(
                     f'{self.__ROOT_API_URL}/episodes/{tvdb_id}/translations/'
                     f'{language_code}'
-                ))
+                )
             ).data.name
         except ValidationError:
             return None
@@ -905,10 +908,10 @@ class TVDbInterface(EpisodeDataSource, WebInterface, Interface):
                 # Query translated season data
                 try:
                     season_data = SeasonTranslationResponse.model_validate(
-                        self.get((
+                        self.get(
                             f'{self.__ROOT_API_URL}/seasons/{season.id}'
                             f'/translations/{language}'
-                        ))
+                        )
                     ).data
                 except ValidationError:
                     log.exception('Invalid season translation subdata')

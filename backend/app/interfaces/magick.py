@@ -2,20 +2,20 @@ from collections.abc import Iterable
 from os import name as os_name
 from pathlib import Path
 from random import choices as random_choices
-from re import findall, compile as re_compile
+from re import compile as re_compile
+from re import findall
 from shlex import split as command_split
 from string import hexdigits, whitespace
-from subprocess import Popen, PIPE, TimeoutExpired
+from subprocess import PIPE, Popen, TimeoutExpired
 from typing import Annotated, ClassVar, Literal, NamedTuple, overload
 
-from app.core.config import config
 from imagesize import get as im_get
 from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 
+from app.core.config import config
 from app.logging.logger import log
-
 
 """Regex to extract the width/height from a command output"""
 _dimension_regex = re_compile(r'.*?(\d+),(\d+).*')
@@ -84,12 +84,12 @@ class ImageMagickInterface:
     ] = ('Version','Copyright','License','Features')
 
     __slots__ = (
+        '__history',
         'container',
         'executable',
         'prefix',
         'timeout',
-        'use_docker',
-        '__history'
+        'use_docker'
     )
 
 
@@ -138,7 +138,7 @@ class ImageMagickInterface:
 
     @overload
     @staticmethod
-    def escape_chars(string: Literal[None]) -> Literal[None]: ...
+    def escape_chars(string: None) -> None: ...
     @overload
     @staticmethod
     def escape_chars(string: str) -> str: ...
@@ -161,7 +161,7 @@ class ImageMagickInterface:
             return None
 
         for char in ImageMagickInterface.__REQUIRED_ESCAPE_CHARACTERS:
-            string = string.replace(char, f'\{char}')
+            string = string.replace(char, f'\{char}')  # noqa: W605
 
         return string
 
@@ -181,7 +181,7 @@ class ImageMagickInterface:
         """
 
         # Verify quality is 0-100
-        if (quality := int(quality)) not in range(0, 100):
+        if (quality := int(quality)) not in range(100):
             return None
 
         # If image DNE, warn and return
@@ -279,7 +279,7 @@ class ImageMagickInterface:
 
         # If only stdout is needed, remove stderr
         if stdout_only:
-            output = output[0], bytes()
+            output = output[0], b''
 
         try:
             return b''.join(output).decode()
@@ -748,9 +748,9 @@ class ImageMagickInterface:
 
         log.trace(f'Measured the dimensions of {len(chars)} characters')
 
-        return set(
+        return {
             char
             for line in output.splitlines()
             for char, dimensions in [line.split(' ')]
             if dimensions.strip() in ('0,0', '1,1')
-        )
+        }

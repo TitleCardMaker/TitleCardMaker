@@ -1,8 +1,8 @@
 import functools
-from typing import Any, Callable, ParamSpec, TypeVar
+from collections.abc import Callable
+from typing import Any, ParamSpec, TypeVar
 
 from app.core.config import config
-
 
 Params = ParamSpec('Params')
 Return = TypeVar('Return')

@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from app.magick.base import ImageMaker
 from app.logging.logger import log
+from app.magick.base import ImageMaker
 
 
 class CollectionPosterMaker(ImageMaker):
@@ -78,10 +78,10 @@ class CollectionPosterMaker(ImageMaker):
 
         # If the source file doesn't exist, exit
         if not self.source.exists():
-            log.error((
+            log.error(
                 f'Cannot create genre card, "{self.source.resolve()}" does not '
                 f'exist.'
-            ))
+            )
             return None
 
         # Gradient command to either add/omit gradient

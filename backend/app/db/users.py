@@ -8,7 +8,6 @@ from app.dependencies import get_database
 from app.models.user import User
 from app.settings import settings
 
-
 # OAuth2 scheme for authentication
 oath2_scheme = OAuth2PasswordBearer(tokenUrl='/api/v2/auth/authenticate')
 
@@ -31,7 +30,7 @@ def get_user(db: Session, username: str) -> User | None:
 
 _creds: dict[str, User] = {}
 def get_current_user(
-        db: Session = Depends(get_database),
+        db: Session = Depends(get_database),  # noqa: B008
         token: str = Depends(oath2_scheme),
     ) -> User | None:
     """

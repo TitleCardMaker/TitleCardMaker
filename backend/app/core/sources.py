@@ -7,8 +7,6 @@ from sqlalchemy.orm import Session
 from app.core.templates import get_effective_templates
 from app.db.query import get_connection, get_interface
 from app.dependencies import get_database, get_imagemagick_interface
-from app.logging.logger import log
-from app.interfaces.web import WebInterface
 from app.interfaces.v2 import (
     EmbyInterface,
     JellyfinInterface,
@@ -17,6 +15,8 @@ from app.interfaces.v2 import (
     TMDbInterface,
     TVDbInterface,
 )
+from app.interfaces.web import WebInterface
+from app.logging.logger import log
 from app.models.episode import Episode
 from app.models.series import Library, Series
 from app.models.source_image import SourceImage as SourceImageModel
@@ -213,10 +213,10 @@ def download_series_logo(series: Series,) -> str | None:
 
         # Skip interfaces which cannot provide logos
         if isinstance(interface, (PlexInterface, SonarrInterface)):
-            log.trace((
+            log.trace(
                 f'{interface.INTERFACE_TYPE}[{interface_id}] cannot provide '
                 f'logos'
-            ))
+            )
             continue
 
         # Handle TMDb and TVDb separately
@@ -233,16 +233,16 @@ def download_series_logo(series: Series,) -> str | None:
                     logo = interface.get_series_logo(
                         library, series.as_series_info
                     )
-                except Exception:
+                except Exception:  # noqa: BLE001
                     log.exception('Error downloading logo')
                     continue
 
         # If no logo was returned, move on to next image source
         if logo is None:
-            log.trace((
+            log.trace(
                 f'{interface.INTERFACE_TYPE}[{interface_id}] did not return a '
                 f'logo'
-            ))
+            )
             continue
 
         # If logo is an svg, convert
@@ -251,10 +251,10 @@ def download_series_logo(series: Series,) -> str | None:
 
         # Logo is png and valid, download
         if WebInterface.download_image(logo, logo_file):
-            log.info((
+            log.info(
                 f'{series} Downloaded logo from {interface.INTERFACE_TYPE}'
                 f'[{interface_id}]'
-            ))
+            )
             return f'/source/{series.path_safe_name}/{logo_file.name}'
 
         # Download failed, raise 400
@@ -358,10 +358,10 @@ def download_episode_source_image(
 
         # Art can only be sourced from TMDb and TVDb; skip servers
         if ('art' in style and interface.INTERFACE_TYPE not in ('TMDb', 'TVDb')):
-            log.trace((
+            log.trace(
                 f'Cannot source Art images from {interface.INTERFACE_TYPE} - '
                 f'skipping'
-            ))
+            )
             continue
 
         # Try each library of each media servers
@@ -417,18 +417,18 @@ def download_episode_source_image(
 
         # No source image was returned
         if source_image is None:
-            log.trace((
+            log.trace(
                 f'{episode} cannot download Source Image from '
                 f'Connection[{interface_id}] {interface.INTERFACE_TYPE}'
-            ))
+            )
             continue
 
         # Source image is valid, download - error if download fails
         if WebInterface.download_image(source_image, source_file):
-            log.debug((
+            log.debug(
                 f'{episode} Downloaded "{source_file.name}" from '
                 f'{interface.INTERFACE_TYPE}'
-            ))
+            )
             # Record the source image in the DB for unique-style images
             if 'art' not in style:
                 upsert_source_image(

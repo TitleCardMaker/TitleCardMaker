@@ -1,8 +1,22 @@
 from datetime import datetime
 from pathlib import Path
-from re import IGNORECASE, compile as re_compile
+from re import IGNORECASE
+from re import compile as re_compile
 from typing import Any, ClassVar
 
+from fastapi import HTTPException
+
+from app.core.config import config
+from app.info.episode import EpisodeInfo
+from app.info.series import SeriesInfo
+from app.info.util import match_episode_infos
+from app.interfaces.base import (
+    EpisodeDataSource,
+    Interface,
+    SearchResult,
+    SyncInterface,
+    WatchedStatus,
+)
 from app.interfaces.schemas.sonarr import (
     EpisodeResource,
     MediaCover,
@@ -12,14 +26,6 @@ from app.interfaces.schemas.sonarr import (
     SystemInfo,
     TagResource,
 )
-from fastapi import HTTPException
-
-from app.core.config import config
-from app.info.episode import EpisodeInfo
-from app.info.series import SeriesInfo
-from app.info.util import match_episode_infos
-from app.interfaces.base import EpisodeDataSource, SearchResult, WatchedStatus
-from app.interfaces.base import Interface, SyncInterface
 from app.interfaces.testing import testing_override
 from app.interfaces.web import WebSession
 from app.logging.logger import log
@@ -155,7 +161,7 @@ class SonarrInterface(EpisodeDataSource, SyncInterface, Interface):
             response_model=SystemInfo,
         )
 
-        if not info or not info.app_name == 'Sonarr':
+        if not info or info.app_name != 'Sonarr':
             log.critical('Cannot connect to Sonarr')
             raise HTTPException(
                 status_code=401,
@@ -483,10 +489,10 @@ class SonarrInterface(EpisodeDataSource, SyncInterface, Interface):
                     and self.__ALWAYS_IGNORE_REGEX.match(episode.title)
                 )
             ):
-                log.trace((
+                log.trace(
                     f'Temporarily ignoring "{episode.title or ''}" of '
                     f'{series_info} - placeholder title'
-                ))
+                )
                 continue
 
             # Skip unaired episodes which have a temporary title
@@ -502,11 +508,12 @@ class SonarrInterface(EpisodeDataSource, SyncInterface, Interface):
                         and episode.airdate > settings.config.now()
                     )
                 )
-                and self.__TEMP_IGNORE_REGEX.match(episode.title or '')):
-                log.trace((
+                and self.__TEMP_IGNORE_REGEX.match(episode.title or '')
+            ):
+                log.trace(
                     f'Temporarily ignoring "{episode.title}" of '
                     f'{series_info} - placeholder title'
-                ))
+                )
                 continue
 
             infos.append(
@@ -545,7 +552,7 @@ class SonarrInterface(EpisodeDataSource, SyncInterface, Interface):
             if new_matches:
                 old_info.copy_ids(new_matches[0])
 
-        return None
+        return None  # noqa: PLR1711
 
 
     @testing_override(TestingSonarrInterface.get_all_tags)

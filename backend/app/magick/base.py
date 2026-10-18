@@ -34,7 +34,7 @@ class ImageMaker(ABC):
     TEMP_DIR = Path(__file__).parent / '.objects'
 
 
-    __slots__ = ('card_dimensions', 'quality', 'image_magick')
+    __slots__ = ('card_dimensions', 'image_magick', 'quality')
 
 
     @abstractmethod
@@ -69,6 +69,6 @@ class ImageMaker(ABC):
 
 __all__ = [
     'Dimensions',
-    'ImageMaker',
     'ImageMagickCommands',
+    'ImageMaker',
 ]

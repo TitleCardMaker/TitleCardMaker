@@ -98,7 +98,7 @@ class CleanPath(type(Path())):
         try:
             finalized_path = self.finalize()
         # If path resolution raises an error, clean and then re-resolve
-        except Exception: # pylint: disable=broad-except
+        except Exception: # noqa: BLE001
             finalized_path =self._sanitize_parts(CleanPath.cwd()/self).resolve()
 
         return self._sanitize_parts(finalized_path)

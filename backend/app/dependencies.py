@@ -1,11 +1,13 @@
+from collections.abc import Iterator
 from datetime import datetime, timedelta
-from typing import Iterator, TypeVar
+from typing import TypeVar
 
 from fastapi import HTTPException, Query
 from huey import SqliteHuey
 from requests import get
 from sqlalchemy.orm import Session
 
+from app.db.database import BlueprintSessionMaker, SessionLocal
 from app.db.interfaces import (
     EmbyInterfaces,
     ImageMagickInterfaceLocal,
@@ -15,7 +17,6 @@ from app.db.interfaces import (
     TMDbInterfaces,
     TVDbInterfaces,
 )
-from app.db.database import BlueprintSessionMaker, SessionLocal
 from app.interfaces.base import Interface, InterfaceGroup
 from app.interfaces.v2 import (
     AnyInterface,
@@ -30,7 +31,6 @@ from app.interfaces.v2 import (
 from app.logging.database import LogsSessionLocal
 from app.logging.logger import log
 from app.settings import settings
-
 
 """Where to download the Blueprint SQL Database from"""
 BLUEPRINT_DATABASE_URL = (
@@ -142,12 +142,11 @@ def get_scheduler() -> SqliteHuey:
     return huey
 
 
-_InterfaceType = TypeVar('_InterfaceType', bound=Interface)
-def _require_interface(
-        interface_group: InterfaceGroup[int, _InterfaceType],
+def _require_interface[InterfaceType: Interface](
+        interface_group: InterfaceGroup[int, InterfaceType],
         interface_id: int | None,
         name: str,
-    ) -> _InterfaceType:
+    ) -> InterfaceType:
     """
     Dependency to get the interface with the given ID from the given
     `InterfaceGroup`.
@@ -517,31 +516,31 @@ def require_interface(interface_id: int = Query(...)) -> AnyInterface:
 
 
 __all__ = [
-    'Session',
     'EmbyInterface',
     'ImageMagickInterface',
     'InterfaceGroup',
     'JellyfinInterface',
     'PlexInterface',
+    'Session',
     'SonarrInterface',
     'TMDbInterface',
     'TVDbInterface',
-    'get_database',
     'get_blueprint_database',
+    'get_database',
     'get_emby_interfaces',
-    'require_emby_interface',
-    'refresh_imagemagick_interface',
-    'get_imagemagick_interface',
     'get_first_tvdb_interface',
+    'get_imagemagick_interface',
     'get_jellyfin_interfaces',
     'get_plex_interfaces',
     'get_sonarr_interfaces',
     'get_tmdb_interfaces',
     'get_tvdb_interfaces',
+    'refresh_imagemagick_interface',
+    'require_emby_interface',
+    'require_interface',
     'require_jellyfin_interface',
     'require_plex_interface',
     'require_sonarr_interface',
     'require_tmdb_interface',
     'require_tvdb_interface',
-    'require_interface',
 ]

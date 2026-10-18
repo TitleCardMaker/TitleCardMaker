@@ -5,7 +5,6 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 from app.core.config import config
 
-
 if config.IS_DOCKER:
     LOGS_DATABASE_URL = 'sqlite:////config/logs/logs.sqlite'
     LOGS_DATABASE_PATH = Path('/config/logs/logs.sqlite')

@@ -3,15 +3,24 @@ from datetime import datetime, timedelta
 from io import BytesIO
 from pathlib import Path
 from random import choices as random_choices
+from re import IGNORECASE
+from re import compile as re_compile
 from string import hexdigits
-from typing import Any, Literal, TypeVar, TypedDict, get_args, get_origin, overload
+from typing import (
+    Any,
+    Literal,
+    TypedDict,
+    TypeVar,
+    get_args,
+    get_origin,
+    overload,
+)
 
-from PIL import Image
-from re import IGNORECASE, compile as re_compile
-from pydantic import BaseModel, ValidationError
-from requests import JSONDecodeError, ReadTimeout, Response, get, Session
-from tenacity import retry, stop_after_attempt, wait_fixed, wait_exponential
 import urllib3
+from PIL import Image
+from pydantic import BaseModel, ValidationError
+from requests import JSONDecodeError, ReadTimeout, Response, Session, get
+from tenacity import retry, stop_after_attempt, wait_exponential, wait_fixed
 
 from app.logging.logger import log
 
@@ -159,7 +168,7 @@ class WebInterface:
             if (response := get(url, timeout=30)).ok and response.content:
                 return Image.open(BytesIO(response.content)).size
             raise ValueError
-        except Exception:
+        except Exception:  # noqa: BLE001
             log.exception('Unable to determine image dimensions')
             return 0, 0
 
@@ -261,7 +270,7 @@ class WebInterface:
         url = image
         try:
             content = get(url, timeout=30).content
-        except Exception:
+        except Exception:  # noqa: BLE001
             log.exception('Cannot download image, returned error')
             return False
 
@@ -293,7 +302,7 @@ class WebInterface:
         url = image
         try:
             content = get(url, timeout=30).content
-        except Exception: # pylint: disable=broad-except
+        except Exception: # pylint: disable=broad-except  # noqa: BLE001
             log.exception('Cannot download image, returned error')
             return None
 
@@ -448,7 +457,7 @@ class WebSession:
         if response_model is None:
             try:
                 return response.json()
-            except Exception:
+            except Exception:  # noqa: BLE001
                 log.exception('Unable to parse response as JSON')
                 log.trace(f'Response: {response.text}')
                 return None
@@ -540,7 +549,12 @@ class WebSession:
         )
 
 
-    def delete(self, endpoint: str, *, parameters: dict[str, Any] = {}) -> None:
+    def delete(
+        self,
+        endpoint: str,
+        *,
+        parameters: dict[str, Any] = {}
+    ) -> None:
         """
         Submit a DELETE request to the given endpoint with the given
         parameters.

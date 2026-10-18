@@ -27,8 +27,9 @@ from app.core.series import add_series
 from app.core.sources import get_series_mask_images
 from app.db.pagination import Page
 from app.db.query import get_blueprint, get_blueprint_set, get_series
-from app.dependencies import get_blueprint_database, get_database
 from app.db.users import get_current_user
+from app.dependencies import get_blueprint_database, get_database
+from app.logging.logger import log
 from app.models.blueprint import Blueprint, BlueprintSeries
 from app.models.card import Card
 from app.models.episode import Episode as EpisodeModel
@@ -41,9 +42,7 @@ from app.schemas.blueprint import (
 )
 from app.schemas.series import Series
 from app.settings import settings
-from app.logging.logger import log
 from app.utils.tzip import TemporaryZip
-
 
 # Create sub router for all /blueprints API requests
 blueprint_router = APIRouter(
@@ -449,10 +448,10 @@ def import_blueprint_and_series(
 
     # Series does not exist, create and add to database
     if not series:
-        log.debug((
+        log.debug(
             f'Blueprint Series {blueprint.series.as_series_info} not found '
             f'- adding to database'
-        ))
+        )
         series = add_series(
             blueprint.series.as_new_series, background_tasks, db,
         )
@@ -554,9 +553,9 @@ def get_blueprint_sets_for_series(
     # Query for this Series, raise 404 if DNE
     series = get_series(db, series_id, raise_exc=True)
 
-    return list(set(
+    return list({
         set
         for blueprint in
         query_series_blueprints(blueprint_db,series.as_series_info)
         for set in blueprint.sets
-    ))
+    })

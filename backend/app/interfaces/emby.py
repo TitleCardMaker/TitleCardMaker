@@ -1,10 +1,10 @@
+from collections.abc import Iterator
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
     Annotated,
     Any,
     ClassVar,
-    Iterator,
     Literal,
     overload,
 )
@@ -303,10 +303,10 @@ class EmbyInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
                 return details.id
 
             # No item found, ID must be invalid - reset and re-query
-            log.trace((
+            log.trace(
                 f'Emby ID ({id_}) has been dynamically re-assigned. Querying '
                 f'for new one..'
-            ))
+            )
             series_info.emby_id.delete_id(self._interface_id, library_name)
 
         # Get ID of this library
@@ -472,10 +472,10 @@ class EmbyInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
 
         series = self.__get_series_id(library_name, series_info, raw_obj=True)
         if not series:
-            log.warning((
+            log.warning(
                 f'Series "{series_info}" was not found under library '
                 f'"{library_name}" in Emby'
-            ))
+            )
             return None
 
         # Remove existing Emby ID if one exists
@@ -639,9 +639,9 @@ class EmbyInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface):
 
             if excluded_series:
                 parameters.update({
-                    'ExcludeItemIds': ','.join((
+                    'ExcludeItemIds': ','.join(
                         str(item.id) for item in excluded_series.items
-                    ))
+                    )
                 })
 
         # Filter by required tags if provided

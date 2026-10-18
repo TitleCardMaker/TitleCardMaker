@@ -1,5 +1,6 @@
 # pylint: disable=missing-class-docstring,missing-function-docstring,no-self-argument
 from typing import Annotated
+
 from pydantic import AnyUrl, DirectoryPath, Field
 
 from app.schemas.base import Base

@@ -1,13 +1,12 @@
 from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy.orm import Session
 
-from app.db.query import get_episode, get_series
-from app.dependencies import get_database, require_tvdb_interface
-from app.db.users import get_current_user
 from app.core.translate import translate_episode
+from app.db.query import get_episode, get_series
+from app.db.users import get_current_user
+from app.dependencies import get_database, require_tvdb_interface
 from app.interfaces.tvdb import TVDbInterface
 from app.schemas.episode import Episode
-
 
 translation_router = APIRouter(
     prefix='/translate',

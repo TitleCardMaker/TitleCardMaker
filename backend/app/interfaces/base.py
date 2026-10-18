@@ -40,7 +40,7 @@ class SearchResult:
     and whether it's been added to TCM.
     """
 
-    __slots__ = ('series_info', 'poster', 'ongoing', 'overview', 'added')
+    __slots__ = ('added', 'ongoing', 'overview', 'poster', 'series_info')
 
 
     def __init__(self,

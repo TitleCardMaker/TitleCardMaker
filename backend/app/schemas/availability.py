@@ -1,4 +1,3 @@
-# pylint: disable=missing-class-docstring,missing-function-docstring,no-self-argument
 from typing import TypedDict
 
 from app.schemas.base import Base

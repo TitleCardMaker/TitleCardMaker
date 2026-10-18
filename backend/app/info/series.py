@@ -1,19 +1,21 @@
-from re import match, compile as re_compile
+from re import compile as re_compile
+from re import match
 from typing import TYPE_CHECKING, TypedDict
 
 from plexapi.video import Show as PlexShow
-from sqlalchemy import ColumnElement, and_, false as sql_false, func, or_
+from sqlalchemy import ColumnElement, and_, func, or_
+from sqlalchemy import false as sql_false
 
-from app.interfaces.schemas.sonarr import SeriesResource
 from app.info.base import DatabaseInfoContainer, InterfaceID
+from app.interfaces.schemas.sonarr import SeriesResource
 from app.utils.paths import CleanPath
 
 if TYPE_CHECKING:
-    from app.models.series import Series
     from app.interfaces.schemas.emby import ItemDetails as EmbyItemDetails
     from app.interfaces.schemas.jellyfin import (
         ItemDetails as JellyfinItemDetails,
     )
+    from app.models.series import Series
 
 
 # pylint: disable=missing-class-docstring
@@ -44,19 +46,19 @@ class SeriesInfo(DatabaseInfoContainer):
     __FULL_NAME_REGEX = re_compile(r'^(.*?)\s+\((\d{4})\)$')
 
     __slots__ = (
-        'name',
-        'year',
+        'clean_name',
         'emby_id',
+        'full_name',
         'imdb_id',
         'jellyfin_id',
+        'match_name',
+        'match_titles',
+        'name',
         'sonarr_id',
         'tmdb_id',
         'tvdb_id',
         'tvrage_id',
-        'match_titles',
-        'full_name',
-        'match_name',
-        'clean_name',
+        'year',
     )
     
 

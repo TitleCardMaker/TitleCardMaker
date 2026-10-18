@@ -1,10 +1,10 @@
 from asyncio import gather as async_gather
 from pathlib import Path
-from re import match, IGNORECASE
-from shutil import copyfile, move as move_file
+from re import IGNORECASE, match
+from shutil import copyfile
+from shutil import move as move_file
 from typing import Any, Literal
 
-from app.core.series import load_series_title_cards
 from curl_cffi import CurlHttpVersion
 from curl_cffi.requests import AsyncSession
 from fastapi import HTTPException
@@ -13,8 +13,9 @@ from sqlalchemy.orm import Session
 from app.core.cards import (
     add_card_to_database,
     resolve_card_settings,
-    validate_card_type_model
+    validate_card_type_model,
 )
+from app.core.series import load_series_title_cards
 from app.db.query import get_media_interface
 from app.exceptions import InvalidCardSettings
 from app.interfaces.web import WebInterface
@@ -25,7 +26,6 @@ from app.models.series import Library, Series
 from app.schemas.card import NewTitleCard
 from app.schemas.imports import KometaYaml
 from app.schemas.preferences import CardExtension
-
 
 type YamlDict = dict[str, Any]
 
@@ -391,7 +391,7 @@ async def import_mediux_yaml(
     # Get just the YAML after the TVDb ID
     if not full_yaml.yaml:
         return None
-    yaml = list(full_yaml.yaml.values())[0]
+    yaml = next(iter(full_yaml.yaml.values()))
 
     # Parse all indicated files
     background, poster = None, None
@@ -426,10 +426,10 @@ async def import_mediux_yaml(
                         .first()
                 )
                 if not episode:
-                    log.debug((
+                    log.debug(
                         f'No associated Episode for S{season_number:02}'
                         f'E{episode_number:02}'
-                    ))
+                    )
                     continue
 
                 # Skip if not forcing and has Cards
@@ -460,10 +460,10 @@ async def import_mediux_yaml(
                 episode.card_type = 'textless'
                 log.debug(f'{episode}.card_type = textless')
                 if (source := episode.get_source_file('unique')).exists():
-                    log.debug((
+                    log.debug(
                         f'{episode} Source Image ({source.name}) exists - '
                         f'replacing'
-                    ))
+                    )
                 try:
                     copyfile(card_file, source)
                 except OSError:

@@ -19,14 +19,14 @@ proxy_router = APIRouter(
 
 @proxy_router.get(
     '/plex',
-    responses = {200: {'content': {'image/jpeg': {}}}},
-    response_class=Response
+    responses={200: {'content': {'image/jpeg': {}}}},
+    response_class=Response,
 )
 def redirect_plex_url(
-        url: str = Query(...),
-        interface_id: int = Query(...),
-        db: Session = Depends(get_database),
-    ) -> Response:
+    url: str = Query(...),
+    interface_id: int = Query(...),
+    db: Session = Depends(get_database),
+) -> Response:
     """
     Get the content at the given URL for the Plex server. For example if
     `url` is `/library/metadata/123/poster`, then the contents of
@@ -45,27 +45,29 @@ def redirect_plex_url(
     if not connection.decrypted_url:
         raise HTTPException(
             status_code=422,
-            detail=f'Connection[{interface_id}] does not have a defined URL'
+            detail=f'Connection[{interface_id}] does not have a defined URL',
         )
 
-    return Response(content=get(
-        f'{connection.decrypted_url.removesuffix("/")}/'
-        f'{url.removeprefix("/")}?X-Plex-Token={connection.decrypted_api_key}',
-        timeout=10,
-    ).content)
+    return Response(
+        content=get(
+            f'{connection.decrypted_url.removesuffix("/")}/'
+            f'{url.removeprefix("/")}?X-Plex-Token={connection.decrypted_api_key}',
+            timeout=10,
+        ).content
+    )
 
 
 @proxy_router.get(
     '/sonarr',
-    responses = {200: {'content': {'image/jpeg': {}}}},
-    response_class=Response
+    responses={200: {'content': {'image/jpeg': {}}}},
+    response_class=Response,
 )
 def redirect_sonarr_url(
-        url: str = Query(...),
-        interface_id: int = Query(...),
-        SonarrAuth: str = Cookie(default=''),
-        db: Session = Depends(get_database),
-    ) -> Response:
+    url: str = Query(...),
+    interface_id: int = Query(...),
+    SonarrAuth: str = Cookie(default=''),
+    db: Session = Depends(get_database),
+) -> Response:
     """
     Get the content at the given URL for the Sonarr server. For example
     if `url` is `/MediaCoverProxy/abcdef/98765.jpg`, then the contents of
@@ -85,15 +87,15 @@ def redirect_sonarr_url(
     if not connection.decrypted_url:
         raise HTTPException(
             status_code=422,
-            detail=f'Connection[{interface_id}] does not have a defined URL'
+            detail=f'Connection[{interface_id}] does not have a defined URL',
         )
 
     # Remove /api/ endpoint from URL if present; do not end in /
     server_url = (
         connection.decrypted_url
-            .removesuffix('/')
-            .removesuffix('/api')
-            .removesuffix('/api/v3')
+        .removesuffix('/')
+        .removesuffix('/api')
+        .removesuffix('/api/v3')
     )
     redirected_url = f'{server_url}/{url.removeprefix("/")}'
 

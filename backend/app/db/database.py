@@ -1,14 +1,16 @@
-from re import IGNORECASE, sub as re_sub, match as _regex_match
-from typing import Any, Generator
+from collections.abc import Generator
+from re import IGNORECASE
+from re import match as _regex_match
+from re import sub as re_sub
+from typing import Any
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.event import listens_for
+from sqlalchemy.orm import declarative_base, sessionmaker
 from thefuzz.fuzz import partial_token_sort_ratio as partial_ratio
 from unidecode import unidecode
 
 from app.core.config import config
-
 
 # URL of the SQL Database - based on whether in Docker or not
 if config.IS_DOCKER:
@@ -51,7 +53,7 @@ Create a default __rich_repr__ which all tables subclassing this base
 class can utilize for rich output in Tracebacks.
 See https://rich.readthedocs.io/en/stable/pretty.html#rich-repr-protocol
 """
-def default_rich_repr(self) -> Generator[tuple[str, Any, None], None, None]:
+def default_rich_repr(self) -> Generator[tuple[str, Any, None]]:
     """
     Print key/value pairs of all non-private, non-None items in this
     class.
@@ -105,6 +107,6 @@ __all__ = [
     'Base',
     'BlueprintBase',
     'BlueprintSessionMaker',
-    'engine',
     'SessionLocal',
+    'engine',
 ]

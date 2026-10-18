@@ -8,13 +8,14 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
+from app.core.series import delete_series
+from app.core.sync import CURRENTLY_RUNNING_SYNC, add_sync, run_sync
 from app.db.query import get_all_templates, get_sync
 from app.db.users import get_current_user
 from app.dependencies import get_database
-from app.core.series import delete_series
-from app.core.sync import add_sync, run_sync, CURRENTLY_RUNNING_SYNC
 from app.logging.logger import log
 from app.models.sync import Sync as SyncModel
+from app.schemas.series import Series
 from app.schemas.sync import (
     EmbySync,
     JellyfinSync,
@@ -27,8 +28,6 @@ from app.schemas.sync import (
     Sync,
     UpdateSync,
 )
-from app.schemas.series import Series
-
 
 # Create sub router for all /sync API requests
 sync_router = APIRouter(
@@ -113,11 +112,12 @@ def edit_sync(
 
     # Verify any indicated Templates exist and update Sync
     changed = False
-    if (template_ids := update_sync_dict.pop('template_ids', None)) is not None:
-        if template_ids != sync.template_ids:
-            templates = get_all_templates(db, template_ids)
-            sync.assign_templates(templates)
-            changed = True
+    if ((template_ids := update_sync_dict.pop('template_ids', None)) is not None
+        and (template_ids != sync.template_ids)
+    ):
+        templates = get_all_templates(db, template_ids)
+        sync.assign_templates(templates)
+        changed = True
 
     # Update Sync itself
     for attribute, value in update_sync_dict.items():

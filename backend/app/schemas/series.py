@@ -1,18 +1,16 @@
-# pylint: disable=missing-class-docstring,missing-function-docstring,no-self-argument
-# pyright: reportInvalidTypeForm=false, reportAssignmentType=false, reportIncompatibleVariableOverride=false
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import Field, validator
 
-from app.models.template import OPERATIONS, ARGUMENT_KEYS
+from app.models.template import ARGUMENT_KEYS, OPERATIONS
 from app.schemas.base import (
+    UNSPECIFIED,
     Base,
     DictKey,
     MediaServer,
     MinimumLengthString,
     SeasonTitleRange,
-    UNSPECIFIED,
 )
 from app.schemas.connection import TMDbLanguageCode
 from app.schemas.font import TitleCase
@@ -23,7 +21,7 @@ from app.schemas.ids import (
     SonarrID,
     TMDbID,
     TVDbID,
-    TVRageID
+    TVRageID,
 )
 from app.schemas.preferences import Style
 
@@ -81,7 +79,7 @@ class BaseConfig(Base):
 
 class BaseTemplate(BaseConfig):
     name: MinimumLengthString
-    filters: list[Condition] = []
+    filters: list[Condition] = Field(default_factory=list)
     translations: list[Translation] | None = None
 
 class BaseSeries(BaseConfig):

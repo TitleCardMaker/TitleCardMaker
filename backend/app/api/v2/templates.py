@@ -5,14 +5,13 @@ from sqlalchemy.orm import Session
 
 from app.core.cards import refresh_remote_card_types
 from app.db.query import get_connection, get_font, get_template
-from app.dependencies import get_database
 from app.db.users import get_current_user
+from app.dependencies import get_database
 from app.logging.logger import log
 from app.models.template import Template as TemplateModel
 from app.schemas.base import UNSPECIFIED
 from app.schemas.series import NewTemplate, Template, UpdateTemplate
 from app.settings import settings
-
 
 # Create sub router for all /templates API requests
 template_router = APIRouter(

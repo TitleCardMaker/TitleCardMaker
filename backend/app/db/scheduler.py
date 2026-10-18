@@ -1,9 +1,8 @@
-from apscheduler.schedulers.background import BackgroundScheduler
-from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.executors.pool import ThreadPoolExecutor
+from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
+from apscheduler.schedulers.background import BackgroundScheduler
 
-from app.db.database import engine, SQLALCHEMY_DATABASE_URL
-
+from app.db.database import SQLALCHEMY_DATABASE_URL, engine
 
 Scheduler = BackgroundScheduler(
     jobstores={

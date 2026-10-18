@@ -1,11 +1,9 @@
-# pylint: disable=missing-class-docstring,missing-function-docstring,no-self-argument
-# pyright: reportInvalidTypeForm=false, reportAssignmentType=false
 from datetime import datetime
 from typing import Annotated, Any, Self
 
 from pydantic import Field, field_validator, model_validator
 
-from app.schemas.base import Base, DictKey, UNSPECIFIED
+from app.schemas.base import UNSPECIFIED, Base, DictKey
 from app.schemas.ids import EmbyID, IMDbID, JellyfinID, TMDbID, TVDbID, TVRageID
 from app.schemas.preferences import Style
 

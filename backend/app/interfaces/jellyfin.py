@@ -5,7 +5,6 @@ from typing import (
     Any,
     ClassVar,
     Literal,
-    Union,
     overload,
 )
 
@@ -29,7 +28,7 @@ from app.interfaces.schemas.jellyfin import (
     ItemQuery,
     LibraryQuery,
     SystemInfo,
-    UserQueryItem
+    UserQueryItem,
 )
 from app.interfaces.testing import testing_override
 from app.interfaces.web import WebInterface, WebSession
@@ -254,10 +253,10 @@ class JellyfinInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface
                 return details.id
 
             # No item found, ID must be invalid - reset and re-query
-            log.trace((
+            log.trace(
                 f'Emby ID ({id_}) has been dynamically re-assigned. Querying '
                 f'for new one..'
-            ))
+            )
             series_info.emby_id.delete_id(self._interface_id, library_name)
 
         # Get ID of this library
@@ -487,10 +486,10 @@ class JellyfinInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface
             library_name, series_info, raw_obj=True
         )
         if result is None:
-            log.warning((
+            log.warning(
                 f'Series "{series_info}" was not found under library '
                 f'"{library_name}" in Jellyfin'
-            ))
+            )
             return None
 
         series_info.jellyfin_id.delete_id(self._interface_id, library_name)
@@ -523,7 +522,7 @@ class JellyfinInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface
             if new_matches:
                 old_info.copy_ids(new_matches[0])
 
-        return None
+        return None  # noqa: PLR1711
 
 
     def query_series(self,
@@ -767,10 +766,10 @@ class JellyfinInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface
     def load_title_cards(self,
             library_name: str,
             series_info: SeriesInfo,
-            episode_and_cards: Union[
-                list[tuple['Episode', 'Card']],
-                list[tuple['Episode', 'Card', str]]
-            ],
+            episode_and_cards: (
+                list[tuple['Episode', 'Card']]
+                | list[tuple['Episode', 'Card', str]]
+            ),
         ) -> list[tuple['Episode', 'Card']]:
         """
         Load the title cards for the given Series and Episodes.

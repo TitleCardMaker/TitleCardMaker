@@ -1,12 +1,12 @@
-from typing import Literal, TypedDict, TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, TypedDict
 
-from sqlalchemy import ForeignKey, JSON, String
+from sqlalchemy import JSON, ForeignKey, String
 from sqlalchemy.ext.associationproxy import AssociationProxy, association_proxy
 from sqlalchemy.orm import Mapped, mapped_column, object_session, relationship
 
 from app.db.database import Base
-from app.models.template import SyncTemplates, Template
 from app.logging.logger import log
+from app.models.template import SyncTemplates, Template
 
 if TYPE_CHECKING:
     from app.models.connection import Connection

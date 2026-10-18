@@ -4,13 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from huey import crontab
 from sqlalchemy.orm import Session
 
-from app.core.schedule import TaskID, get_task_details, RecurringTasks
+from app.core.schedule import RecurringTasks, TaskID, get_task_details
 from app.db.users import get_current_user
 from app.dependencies import get_database
 from app.logging.logger import log
 from app.schemas.schedule import TaskDetails
 from app.settings import settings
-
 
 # Create sub router for all /scheduler API requests
 scheduler_router = APIRouter(
@@ -153,7 +152,7 @@ def run_task(
 
     try:
         RecurringTasks[task_id].wrapped_func()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         log.error(f'Failed to run Task {task_id}: {e}')
 
     # Return updated task info

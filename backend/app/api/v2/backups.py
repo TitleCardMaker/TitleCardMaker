@@ -16,7 +16,6 @@ from app.schemas.preferences import SystemBackup
 from app.settings import settings
 from app.utils.tasks import task_queue
 
-
 # Create sub router for all /backups API requests
 backup_router = APIRouter(
     prefix='/backups',
@@ -52,10 +51,10 @@ async def restore_from_backup(
 
     if task_queue or engine.pool.checkedout() > 0: # type: ignore
         if bypass:
-            log.warning((
+            log.warning(
                 'Restoring from backup while there are pending operations - '
                 'performing backup to prevent data loss'
-            ))
+            )
             log.trace(f'TaskQueue: {task_queue}\nPool: {engine.pool}')
             _ = backup_data(settings.config.CURRENT_VERSION)
         else:

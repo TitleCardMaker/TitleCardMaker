@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Session
 
-from app.dependencies import get_tmdb_interfaces
 from app.core.templates import get_effective_templates
-from app.models.episode import Episode
+from app.dependencies import get_tmdb_interfaces
 from app.logging.logger import log
+from app.models.episode import Episode
 from app.utils.tiered_settings import TieredSettings
 
 
@@ -73,10 +73,10 @@ def translate_episode(
                     )
                 else:
                     episode.translations[data_key] = translation
-                    log.debug((
+                    log.debug(
                         f'{episode} translated {language_code} ({data_key}) as '
                         f'"{translation}"'
-                    ))
+                    )
                     changed = True
                     break
 

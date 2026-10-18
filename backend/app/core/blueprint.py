@@ -1,5 +1,6 @@
 from pathlib import Path
-from re import compile as re_compile, IGNORECASE
+from re import IGNORECASE
+from re import compile as re_compile
 
 from fastapi import HTTPException
 from requests import get
@@ -21,7 +22,6 @@ from app.schemas.font import NewNamedFont
 from app.schemas.series import NewTemplate, UpdateSeries
 from app.settings import settings
 from app.utils.tiered_settings import TieredSettings
-
 
 """
 Regex to extract the season and episode number from an Episode override
@@ -66,14 +66,14 @@ def generate_series_blueprint(
     episodes = series.episodes if include_episode_overrides else []
 
     # Get all Templates
-    templates = list(set(
+    templates = list({
         template for obj in [series] + episodes for template in obj.templates
-    ))
+    })
 
     # Get all associated Fonts
-    fonts = list(set(
+    fonts = list({
         obj.font for obj in [series] + episodes + templates if obj.font
-    ))
+    })
 
     # Create exported JSON object
     export_obj = {'series': {}, 'episodes': {}, 'templates': [], 'fonts': []}
@@ -169,14 +169,14 @@ def get_blueprint_font_files(
     """
 
     # Get all Templates
-    templates = list(set(
+    templates = list({
         template for obj in [series] + episodes for template in obj.templates
-    ))
+    })
 
     # Get list of files for the Series, all Episodes, and all Templates
-    all_fonts = set(
+    all_fonts = {
         obj.font for obj in [series] + episodes + templates if obj.font
-    )
+    }
 
     return [Path(font.file) for font in all_fonts if font.file]
 
@@ -236,10 +236,10 @@ def import_blueprint(
         for other_font in db.query(Font).all():
             if other_font.equals(font):
                 font_map[font_id] = other_font
-                log.info((
+                log.info(
                     f'Matched Blueprint Font[{font_id}] to existing Font '
                     f'{other_font}'
-                ))
+                )
                 break
         if font_map.get(font_id) is not None:
             continue
@@ -289,10 +289,10 @@ def import_blueprint(
         for other_template in db.query(Template).all():
             if other_template.equals(template):
                 template_map[template_id] = other_template
-                log.info((
+                log.info(
                     f'Matched Blueprint Template[{template_id}] to existing '
                     f'Template {other_template}'
-                ))
+                )
                 break
         if template_map.get(template_id) is not None:
             continue

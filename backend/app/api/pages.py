@@ -1,6 +1,5 @@
 from pathlib import Path
 
-from app.core.sync import CURRENTLY_RUNNING_SYNC
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -9,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.card_registry import DEFAULT_BLUR_PROFILES
 from app.core.font import get_available_fonts
 from app.core.settings import get_episode_data_sources
+from app.core.sync import CURRENTLY_RUNNING_SYNC
 from app.core.templates import get_available_templates
 from app.db.query import get_series
 from app.db.users import get_current_user
@@ -16,7 +16,6 @@ from app.dependencies import get_database
 from app.models.connection import Connection
 from app.models.user import User
 from app.settings import settings
-
 
 # Base directories for mounting into Uvicorn
 PROGRAM_ROOT = Path(__file__).parent.parent.parent.parent

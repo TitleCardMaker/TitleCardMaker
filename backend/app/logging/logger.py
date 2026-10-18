@@ -1,9 +1,10 @@
-from contextvars import ContextVar
+# ruff: noqa: C408
 import logging
+import sys
+from contextvars import ContextVar
 from pathlib import Path
 from random import choices as random_choices
 from string import hexdigits
-import sys
 from time import time as current_time
 from types import TracebackType
 from typing import TYPE_CHECKING, Annotated, Any, ClassVar, Self
@@ -96,7 +97,7 @@ async def _websocket_logger(message: str) -> None:
     for connection in ACTIVE_WEBSOCKETS:
         try:
             await connection.send_text(message)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110
             pass
 
 
@@ -391,7 +392,7 @@ class contextualize_request:
                 f'Query Parameters: {dict(self._request.query_params)}',
                 f'Path Parameters: {self._request.path_params}',
             ])),
-            title=f'[bold yellow]REQUEST INFO[/]',
+            title='[bold yellow]REQUEST INFO[/]',
             border_style='yellow',
         )
 

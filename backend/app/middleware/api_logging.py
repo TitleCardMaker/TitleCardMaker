@@ -1,5 +1,4 @@
-from collections.abc import Awaitable
-from typing import Callable
+from collections.abc import Awaitable, Callable
 
 from fastapi import Request, Response
 
@@ -45,9 +44,9 @@ async def contextualize_api_requests(
             api_contextualization._last_message_time
             - api_contextualization._request_start_time
         )
-        logger.trace((
+        logger.trace(
             f'Request {request.method} {request.url.path} took '
             f'{duration:.1f}ms ({response.status_code})'
-        ))
+        )
 
     return response

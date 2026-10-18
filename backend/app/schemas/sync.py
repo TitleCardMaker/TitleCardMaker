@@ -1,11 +1,8 @@
-# pylint: disable=missing-class-docstring,missing-function-docstring,no-self-argument
-# pyright: reportInvalidTypeForm=false
 from typing import Literal
 
 from pydantic import field_validator
 
-from app.schemas.base import Base, MinimumLengthString, UNSPECIFIED
-
+from app.schemas.base import UNSPECIFIED, Base, MinimumLengthString
 
 SonarrSeriesType = Literal['anime', 'daily', 'standard']
 Interface = Literal['Emby', 'Jellyfin', 'Plex', 'Sonarr']

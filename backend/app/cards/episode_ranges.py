@@ -1,12 +1,11 @@
 from collections import namedtuple
-
-from re import IGNORECASE, compile as re_compile
-from typing import Callable
+from collections.abc import Callable
+from re import IGNORECASE
+from re import compile as re_compile
 
 from app.info.episode import EpisodeInfo
 from app.logging.logger import log
 from app.utils.fstring import FormatString
-
 
 AbsoluteRange = namedtuple('AbsoluteRange', ('start', 'end'))
 EpisodeRange = namedtuple(
@@ -28,7 +27,7 @@ class SeasonTitleRanges:
     EPISODE_RANGE_REGEX = re_compile(r'^s(\d+)e(\d+)-s(\d+)e(\d+)$', IGNORECASE)
     SEASON_REGEX = re_compile(r'^(\d+)$', IGNORECASE)
 
-    __slots__ = ('titles', 'fallback')
+    __slots__ = ('fallback', 'titles')
 
 
     def __init__(self,

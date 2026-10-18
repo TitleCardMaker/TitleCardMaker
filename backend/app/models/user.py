@@ -4,9 +4,7 @@ from app.db.database import Base
 
 
 class User(Base):
-    """
-    SQL Table that defines a User.
-    """
+    """SQL Table that defines a User."""
 
     __tablename__ = 'user'
 

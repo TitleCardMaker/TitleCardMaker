@@ -3,10 +3,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, FilePath
 
-from app.magick.base import ImageMagickCommands,ImageMaker,ImageStack
+from app.magick.base import ImageMagickCommands, ImageMaker, ImageStack
 from app.magick.cli import add_poster_cli
 from app.schemas.base import Base, FontSize
-
 
 type _LogoPlacement = Literal['top', 'middle', 'bottom']
 type _TextPlacement = Literal['top', 'bottom']
@@ -37,8 +36,8 @@ class SeasonPoster(ImageMaker):
         'destination',
         'font',
         'font_color',
-        'font_size',
         'font_kerning',
+        'font_size',
         'font_vertical_shift',
         'logo',
         'logo_placement',

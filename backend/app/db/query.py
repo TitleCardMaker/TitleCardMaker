@@ -1,4 +1,4 @@
-from typing import Any, Literal, TypeVar, Union, overload
+from typing import Any, Literal, overload
 
 from fastapi import Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -17,7 +17,7 @@ from app.dependencies import (
     TMDbInterfaces,
     TVDbInterface,
     TVDbInterfaces,
-    get_database
+    get_database,
 )
 from app.logging.logger import log
 from app.models.blueprint import Blueprint, BlueprintSet
@@ -29,27 +29,24 @@ from app.models.series import Series
 from app.models.sync import Sync
 from app.models.template import Template
 
-
-_ObjectType = TypeVar('_ObjectType', bound=Base)
-
-AnyInterface = Union[
-    EmbyInterface,
-    JellyfinInterface,
-    PlexInterface,
-    SonarrInterface,
-    TMDbInterface,
-    TVDbInterface,
-]
+type AnyInterface = (
+    EmbyInterface
+    | JellyfinInterface
+    | PlexInterface
+    | SonarrInterface
+    | TMDbInterface
+    | TVDbInterface
+)
 MediaInterface = EmbyInterface | JellyfinInterface | PlexInterface
 
 
-def _get_obj(
+def _get_obj[ObjectType: Base](
         db: Session,
-        model: _ObjectType,
+        model: ObjectType,
         model_name: str,
         object_id: int | None,
         raise_exc: bool = True
-    ) -> _ObjectType | None:
+    ) -> ObjectType | None:
     """
     Get the Object from the database with the given ID.
 
@@ -265,7 +262,7 @@ def get_series(
 
 @overload
 def get_series(
-        db: Session, series_id: int, *, raise_exc: Union[bool, Literal[False]],
+        db: Session, series_id: int, *, raise_exc: bool | Literal[False],
     ) -> Series | None:
     ...
 
@@ -286,7 +283,7 @@ def get_series(
 
 def require_series(
         series_id: int,
-        db: Session = Depends(get_database),
+        db: Session = Depends(get_database),  # noqa: B008
     ) -> Series:
     """
     Dependency to get the Series with the given ID. This raises a 404
@@ -311,7 +308,7 @@ def get_sync(
 @overload
 def get_sync(
         db: Session, sync_id: int, *,
-        raise_exc: Union[bool, Literal[False]] = True,
+        raise_exc: bool | Literal[False] = True,
     ) -> Sync | None:
     ...
 
@@ -338,7 +335,7 @@ def get_template(
 
 @overload
 def get_template(
-        db: Session, template_id: int, *, raise_exc: Union[bool, Literal[False]],
+        db: Session, template_id: int, *, raise_exc: bool | Literal[False],
     ) -> Template | None:
     ...
 

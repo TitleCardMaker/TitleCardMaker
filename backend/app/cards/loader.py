@@ -1,18 +1,17 @@
-from hashlib import md5
-from importlib.util import spec_from_file_location, module_from_spec
 import sys
+from hashlib import md5
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
 from typing import Annotated, ClassVar, Literal
 
-from pathlib import Path
 from requests import Response, get
-from tenacity import retry, stop_after_attempt, wait_fixed, wait_exponential
+from tenacity import retry, stop_after_attempt, wait_exponential, wait_fixed
 
 from app.cards.base import BaseCardType
 from app.core.config import config
 from app.logging.logger import log
 from app.schemas.base import Base
 from app.utils.paths import CleanPath
-
 
 _loaded_files: Annotated[
     set[str],
@@ -28,7 +27,7 @@ class RemoteDirectory:
     that can be downloaded at runtime alongside CardType classes.
     """
 
-    __slots__ = ('username', 'directory')
+    __slots__ = ('directory', 'username')
 
 
     def __init__(self, username: str, directory: str) -> None:
@@ -74,7 +73,7 @@ class RemoteFile:
     """Temporary directory all files will be downloaded into"""
     TEMP_DIR = Path(__file__).parent / '.objects'
 
-    __slots__ = ('remote_source', 'local_file', 'valid')
+    __slots__ = ('local_file', 'remote_source', 'valid')
 
 
     def __init__(self, username: str, filename: str) -> None:
@@ -109,7 +108,7 @@ class RemoteFile:
         try:
             self.download()
             log.debug(f'Downloaded RemoteFile "{username}/{filename}"')
-        except Exception:
+        except Exception:  # noqa: BLE001
             self.valid = False
             log.exception(
                 f'Could not download RemoteFile "{username}/{filename}"'
@@ -216,7 +215,7 @@ class RemoteCardType:
     TEMP_DIR = Path(__file__).parent / '.objects'
 
 
-    __slots__ = ('card_class', 'valid', 'source')
+    __slots__ = ('card_class', 'source', 'valid')
 
 
     def __init__(self,
@@ -264,13 +263,13 @@ class RemoteCardType:
             try:
                 if (response := get(url, timeout=30)).status_code >= 400:
                     log.error(f'Cannot identify Card Type "{identifier}"')
-                    log.debug((
+                    log.debug(
                         f'Error querying card from {url} '
                         f'({response.content.decode()})'
-                    ))
+                    )
                     self.valid = False
                     return None
-            except Exception:
+            except Exception:  # noqa: BLE001
                 log.exception(f'Error querying card from "{url}"')
                 self.valid = False
                 return None
@@ -278,16 +277,16 @@ class RemoteCardType:
             # Validate hash of downloaded file (if present)
             if file_hash:
                 if file_hash == (hash_act := md5(response.content).hexdigest()):
-                    log.trace((
+                    log.trace(
                         f'CardType "{identifier}" has matching MD5 hash of '
                         f'{file_hash}'
-                    ))
+                    )
                 # Hash does not match, set invalid
                 else:
-                    log.error((
+                    log.error(
                         f'CardType "{identifier}" MD5 hash does not match '
                         f'{file_hash} ({hash_act}) - not loading CardType'
-                    ))
+                    )
                     self.valid = False
                     return None
 
@@ -324,11 +323,11 @@ class RemoteCardType:
                 log.debug(f'Loaded RemoteCardType "{identifier}"')
         # Error looking for module under class name - likely bad naming
         except KeyError:
-            log.exception((
+            log.exception(
                 f'Cannot load CardType "{identifier}" - cannot identify Card '
                 f'class. Ensure there is a Class of the same name as the file '
                 f'itself.'
-            ))
+            )
             self.valid = False
         # Some error in loading, set object as invalid
         except Exception:
@@ -356,23 +355,23 @@ class RemoteCardType:
 
         # Validate the API implementation details are there
         if not issubclass(self.card_class, BaseCardType):
-            log.error((
+            log.error(
                 f'CardType "{identifier}" must be is a subclass of '
                 f'modules.BaseCardType.BaseCardType'
-            ))
+            )
             self.valid = False
 
         if not hasattr(self.card_class, 'CardModel'):
-            log.error((
+            log.error(
                 f'CardType "{identifier}" is missing the required CardModel '
                 f'object'
-            ))
+            )
             self.valid = False
 
         if (hasattr(self.card_class, 'CardModel')
             and not issubclass(self.card_class.CardModel, Base)):
-            log.error((
+            log.error(
                 f'CardType "{identifier}" CardModel is invalid - must be a '
                 f'Pydantic model'
-            ))
+            )
             self.valid = False

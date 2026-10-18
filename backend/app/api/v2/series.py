@@ -1,4 +1,5 @@
 from datetime import datetime
+
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -7,10 +8,10 @@ from fastapi import (
     Form,
     HTTPException,
     Query,
-    UploadFile
+    UploadFile,
 )
-from fastapi_pagination.ext.sqlalchemy import paginate
 from fastapi_pagination import paginate as paginate_sequence
+from fastapi_pagination.ext.sqlalchemy import paginate
 from PIL import Image
 from pydantic import ValidationError
 from sqlalchemy import and_, func, or_
@@ -18,14 +19,6 @@ from sqlalchemy.orm import Session, load_only
 from unidecode import unidecode
 
 from app import models
-from app.dependencies import (
-    get_database,
-    require_interface,
-    require_tmdb_interface,
-    TMDbInterface
-)
-from app.db.pagination import Page
-from app.db.query import get_interface, get_series, require_series
 from app.core.series import (
     add_series,
     delete_series,
@@ -35,7 +28,15 @@ from app.core.series import (
     query_and_filter_series,
     update_series_config,
 )
+from app.db.pagination import Page
+from app.db.query import get_interface, get_series, require_series
 from app.db.users import get_current_user
+from app.dependencies import (
+    TMDbInterface,
+    get_database,
+    require_interface,
+    require_tmdb_interface,
+)
 from app.interfaces.plex import PlexInterface
 from app.interfaces.web import WebInterface
 from app.logging.logger import log
@@ -51,10 +52,9 @@ from app.schemas.series import (
     SeriesOverviewWithCounts,
     SeriesSearchResult,
     Status,
-    UpdateSeries
+    UpdateSeries,
 )
 from app.settings import settings
-
 
 series_router = APIRouter(
     prefix='/series',

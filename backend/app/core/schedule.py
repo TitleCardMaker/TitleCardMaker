@@ -1,9 +1,10 @@
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from functools import wraps
-from typing import Annotated, Any, Callable, Literal, Protocol
+from typing import Annotated, Any, Literal, Protocol
 
 from croniter import croniter
-from huey import crontab, SqliteHuey
+from huey import SqliteHuey, crontab
 from sqlalchemy.orm import Session
 
 from app.core.availability import get_latest_version
@@ -17,7 +18,7 @@ from app.core.logs import clear_log_data
 from app.core.series import (
     download_all_series_posters,
     load_all_media_servers,
-    set_all_series_ids
+    set_all_series_ids,
 )
 from app.core.snapshot import add_task_duration, snapshot_database
 from app.core.sources import download_all_series_logos
@@ -27,7 +28,6 @@ from app.logging.logger import contextualize, log
 from app.models.duration import TaskDuration
 from app.schemas.schedule import TaskDetails
 from app.settings import CONFIG_ROOT, settings
-
 
 """How long a Task can be queued before it is removed."""
 TASK_EXPIRATION_TIME = timedelta(minutes=10)
@@ -191,10 +191,10 @@ class RecurringTask:
 
         # Create the huey task with scheduling and locking
         self.huey_task = self._create_huey_task()
-        log.trace((
+        log.trace(
             f'Created RecurringTask[{self.task_id}] with an interval of '
             f'"{cronstr}"'
-        ))
+        )
 
 
     def _create_wrapped_function(self) -> Callable[[], None]:
@@ -211,10 +211,10 @@ class RecurringTask:
 
                 # Exit if the task is already running
                 if _task_running_state.get(self.task_id, False):
-                    log_.info((
+                    log_.info(
                         f'Task[{self.task_id}] finished execution - Task is '
                         f'already running'
-                    ))
+                    )
                     return None
 
                 # Mark task as running, log start time
@@ -237,7 +237,7 @@ class RecurringTask:
                 try:
                     with next(get_database()) as db:
                         add_task_duration(db, self.task_id, start_time, end_time)
-                except Exception:
+                except Exception:  # noqa: BLE001, S110
                     pass
 
                 contextualization.log_execution()

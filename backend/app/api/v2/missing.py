@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi_pagination.ext.sqlalchemy import paginate
 from fastapi_pagination import paginate as paginate_sequence
+from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlalchemy.orm import Session, load_only
 
 from app.db.pagination import Page
@@ -16,14 +16,13 @@ from app.dependencies import (
 )
 from app.models.card import Card as CardModel
 from app.models.episode import Episode as EpisodeModel
-from app.models.series import Series as SeriesModel
 from app.models.loaded import Loaded as LoadedModel
+from app.models.series import Series as SeriesModel
 from app.models.source_image import SourceImage as SourceImageModel
 from app.schemas.card import ReturnUnloadedCardSchema
 from app.schemas.episode import ReducedEpisodeData
 from app.schemas.series import SearchResult, Series
 from app.settings import settings
-
 
 # Create sub router for all /fonts API requests
 missing_router = APIRouter(
@@ -145,9 +144,9 @@ def get_missing_logos(
         directory.name.rsplit(' ', maxsplit=1)[0]
         for directory in
         # Find directories which do not have a logo file
-        directories - set(
+        directories - {
             folder.parent for folder in source_directory.glob('*/logo.png')
-        )
+        }
         if ' ' in directory.name
     ]
 

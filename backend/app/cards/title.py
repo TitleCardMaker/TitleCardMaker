@@ -326,7 +326,7 @@ def split_into_lines(text: str, /, num_lines: int) -> list[str]:
         if i >= j:
             return 0
         words_len = prefix[j] - prefix[i]
-        spaces = (j - i - 1) if (j - i - 1) > 0 else 0
+        spaces = max(0, j - i - 1)
         return words_len + spaces
 
     # DP tables:
@@ -355,8 +355,7 @@ def split_into_lines(text: str, /, num_lines: int) -> list[str]:
             # j from k-1 .. i-1 (ensure at least k-1 words for first k-1
             # parts, and last part non-empty)
             start_j = k - 1
-            if start_j < 0:
-                start_j = 0
+            start_j = max(start_j, 0)
             for j in range(start_j, i):
                 val = max(dp[k - 1][j], cost(j, i))
                 if val < best_val:

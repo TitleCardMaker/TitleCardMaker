@@ -1,7 +1,16 @@
-from app.core.cards import get_active_card_identifiers
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
+from app.core.availability import (
+    get_latest_version,
+    get_local_cards,
+    get_remote_cards,
+)
+from app.core.card_registry import LocalCards
+from app.core.cards import get_active_card_identifiers
+from app.core.font import get_available_fonts
+from app.core.templates import get_available_templates
+from app.db.users import get_current_user
 from app.dependencies import (
     get_database,
     get_emby_interfaces,
@@ -12,14 +21,6 @@ from app.dependencies import (
     require_jellyfin_interface,
     require_plex_interface,
 )
-from app.core.availability import (
-    get_latest_version,
-    get_local_cards,
-    get_remote_cards,
-)
-from app.core.font import get_available_fonts
-from app.core.templates import get_available_templates
-from app.db.users import get_current_user
 from app.interfaces.base import InterfaceGroup
 from app.interfaces.v2 import (
     EmbyInterface,
@@ -29,7 +30,7 @@ from app.interfaces.v2 import (
     TMDbInterface,
 )
 from app.models.series import Series
-from app.models.template import OPERATIONS, ARGUMENT_KEYS
+from app.models.template import ARGUMENT_KEYS, OPERATIONS
 from app.schemas.availability import (
     ReturnAvailableFontSchema,
     ReturnAvailableSeriesSchema,
@@ -47,8 +48,6 @@ from app.schemas.preferences import StyleOption
 from app.schemas.series import MediaServerLibrary
 from app.schemas.sync import Tag
 from app.settings import settings
-from app.core.card_registry import LocalCards
-
 
 # Extra variable overrides
 VARIABLE_OVERRIDES = [

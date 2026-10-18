@@ -1,6 +1,7 @@
 from datetime import datetime
 from json import loads
-from re import sub as re_sub, IGNORECASE
+from re import IGNORECASE
+from re import sub as re_sub
 from typing import Annotated, Any, Self
 
 from pydantic import (

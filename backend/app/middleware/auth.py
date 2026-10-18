@@ -1,5 +1,4 @@
-from collections.abc import Awaitable
-from typing import Callable
+from collections.abc import Awaitable, Callable
 
 from fastapi import Request, Response
 from fastapi.responses import RedirectResponse
@@ -16,7 +15,7 @@ async def redirect_non_api_401_requests(
     """
 
     # Perform request
-    response: Response = await call_next(request)
+    response = await call_next(request)
 
     # If status code is 401 and this is a non-API request, redirect to login
     if response.status_code == 401 and not request.url.path.startswith('/api'):

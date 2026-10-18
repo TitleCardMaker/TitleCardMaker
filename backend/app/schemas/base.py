@@ -1,5 +1,3 @@
-# pylint: disable=missing-class-docstring,missing-function-docstring,no-self-argument
-# pyright: reportInvalidTypeForm=false
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
@@ -11,7 +9,6 @@ from pydantic import (
     StringConstraints,
     model_validator,
 )
-
 
 # Default value to use for arguments in Update objects that accept None
 UNSPECIFIED = '_UnspecifiedValue'

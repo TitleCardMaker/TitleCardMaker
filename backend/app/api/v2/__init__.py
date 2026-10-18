@@ -22,7 +22,6 @@ from .templates import template_router
 from .translate import translation_router
 from .webhooks import webhook_router
 
-
 v2_router = APIRouter(prefix='/v2')
 
 
