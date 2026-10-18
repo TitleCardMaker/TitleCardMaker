@@ -70,7 +70,7 @@ class SeriesInfo(DatabaseInfoContainer):
             imdb_id: str | None = None,
             jellyfin_id: str | None = None,
             sonarr_id: str | None  =None,
-            tmdb_id: int | None = None,
+            tmdb_id: int | str | None = None,
             tvdb_id: int | None = None,
             tvrage_id: int | None = None,
             match_titles: bool | None = True,
@@ -277,17 +277,12 @@ class SeriesInfo(DatabaseInfoContainer):
             SeriesInfo object defining the given data.
         """
 
-        # Parse TMDb ID; sometimes formatted as {id}-{name}
-        tmdb = None
-        if (tmdb_id := info.provider_ids.get('Tmdb')) is not None:
-            tmdb = int(''.join(ch for ch in str(tmdb_id) if ch.isdigit()))
-
         return cls(
             info.name,
             None if info.premiere_date is None else info.premiere_date.year,
             emby_id=f'{interface_id}:{library_name}:{info.id}',
             imdb_id=info.provider_ids.get('Imdb'),
-            tmdb_id=tmdb,
+            tmdb_id=info.provider_ids.get('Tmdb'),
             tvdb_id=info.provider_ids.get('Tvdb'), # type: ignore
             tvrage_id=info.provider_ids.get('TvRage'), # type: ignore
         )
@@ -488,8 +483,25 @@ class SeriesInfo(DatabaseInfoContainer):
         )
 
 
-    def set_tmdb_id(self, tmdb_id: int | None) -> None:
+    def set_tmdb_id(self, tmdb_id: int | str | None) -> None:
         """Set this object's TMDb ID - see `_update_attribute()`."""
+
+        if isinstance(tmdb_id, str):
+            # "123456"
+            if all(ch.isdigit() for ch in str(tmdb_id)):
+                tmdb_id = int(tmdb_id)
+            # "123456-the-title"
+            elif '-' in tmdb_id:
+                try:
+                    tmdb_id = int(tmdb_id.split('-', maxsplit=1)[0])
+                except ValueError:
+                    pass
+            # "../the-title/123456"
+            elif '/' in tmdb_id:
+                try:
+                    tmdb_id = int(tmdb_id.rsplit('/', maxsplit=1)[-1])
+                except ValueError:
+                    pass
 
         self._update_attribute('tmdb_id', tmdb_id, type_=int)
 

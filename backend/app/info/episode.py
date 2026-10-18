@@ -102,7 +102,7 @@ class EpisodeInfo(DatabaseInfoContainer):
             imdb_id: str | None = None,
             jellyfin_id: str | None = None,
             plex_id: str | None = None,
-            tmdb_id: int | None = None,
+            tmdb_id: int | str | None = None,
             tvdb_id: int | None = None,
             tvrage_id: int | None = None,
             airdate: datetime | None = None,
@@ -340,20 +340,6 @@ class EpisodeInfo(DatabaseInfoContainer):
             data does not have index information.
         """
 
-        # TMDb movies might have an ID formatted as
-        # {id}-{name} or ../{name}/{id}
-        if (tmdb_id := info.provider_ids.get('Tmdb')) is not None:
-            if '-' in tmdb_id:
-                try:
-                    tmdb_id = int(tmdb_id.split('-', maxsplit=1)[0])
-                except ValueError:
-                    pass
-            elif '/' in tmdb_id:
-                try:
-                    tmdb_id = int(tmdb_id.rsplit('/', maxsplit=1)[-1])
-                except ValueError:
-                    pass
-
         return cls(
             info.name,
             info.parent_index_number,
@@ -564,8 +550,22 @@ class EpisodeInfo(DatabaseInfoContainer):
         )
 
 
-    def set_tmdb_id(self, tmdb_id: int | None) -> None:
+    def set_tmdb_id(self, tmdb_id: int | str | None) -> None:
         """Set the TMDb ID of this object. See `_update_attribute()`."""
+
+        # Coerce slug strings like "123456-the-title" or
+        # "../the-title/123456" to integers
+        if isinstance(tmdb_id, str):
+            if '-' in tmdb_id:
+                try:
+                    tmdb_id = int(tmdb_id.split('-', maxsplit=1)[0])
+                except ValueError:
+                    pass
+            elif '/' in tmdb_id:
+                try:
+                    tmdb_id = int(tmdb_id.rsplit('/', maxsplit=1)[-1])
+                except ValueError:
+                    pass
 
         self._update_attribute('tmdb_id', tmdb_id, int)
 
