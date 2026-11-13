@@ -6,7 +6,11 @@ from fastapi import BackgroundTasks, HTTPException
 from PIL import Image, UnidentifiedImageError
 from requests import get
 from sqlalchemy import ColumnElement, String, cast, desc, func, not_
-from sqlalchemy.exc import InvalidRequestError, OperationalError
+from sqlalchemy.exc import (
+    InvalidRequestError,
+    OperationalError,
+    PendingRollbackError,
+)
 from sqlalchemy.orm import (
     InstrumentedAttribute,
     Query,
@@ -33,6 +37,7 @@ from app.db.query import (
     get_media_interface,
     get_sync,
 )
+from app.db.retry import retry_when_locked
 from app.dependencies import (
     get_database,
     get_sonarr_interfaces,
@@ -180,7 +185,7 @@ def load_all_media_servers() -> None:
     """
 
     with next(get_database()) as db:
-        retries = 0
+        consecutive_failures = 0
         # Get all Series
         for series in db.query(Series).filter(Series.status != 'disabled').all():
             # Skip this Series if it has no library
@@ -188,18 +193,29 @@ def load_all_media_servers() -> None:
                 log.debug(f'{series} has no libraries, not loading Title Cards')
                 continue
 
-            # Load Title Cards for this Series
+            # Load Title Cards for this Series, retrying this Series if
+            # the database is locked
             try:
-                load_all_series_title_cards(series, db)
+                retry_when_locked(
+                    lambda series=series: load_all_series_title_cards(
+                        series, db
+                    ),
+                    db,
+                    description=f'{series} Title Card loading',
+                )
+                consecutive_failures = 0
             except HTTPException:
                 log.warning(f'{series} Skipping Title Card loading')
                 continue
-            except OperationalError:
-                if (retries := retries + 1) > 10:
-                    log.warning('Database is very busy - stopping Task')
+            except (OperationalError, PendingRollbackError):
+                # Retries exhausted (or non-lock error) - skip this
+                # Series, but stop if the database seems persistently
+                # unavailable
+                log.exception(f'{series} Database error loading Title Cards')
+                consecutive_failures += 1
+                if consecutive_failures >= 3:
+                    log.error('Database is persistently unavailable - stopping Task')
                     break
-                log.debug('Database is busy, sleeping..')
-                sleep(30)
 
 
 def download_all_series_posters() -> None:
@@ -730,12 +746,12 @@ def load_episode_title_card(
 
     # Determine if in single-library mode
     if len(episode.series.libraries) == 1:
-        card_query = dict(episode_id=episode.id)
+        card_query = dict(episode_id=episode.id)  # noqa: C408
     elif (len(episode.series.libraries) > 1
         and not settings.library_unique_cards):
-        card_query = dict(episode_id=episode.id)
+        card_query = dict(episode_id=episode.id)  # noqa: C408
     else:
-        card_query = dict(
+        card_query = dict(  # noqa: C408
             episode_id=episode.id,
             interface_id=interface_id,
             library_name=library_name,
@@ -751,7 +767,7 @@ def load_episode_title_card(
         loaded_query = dict(card_id=card.id)
     elif (len(episode.series.libraries) > 1
         and not settings.library_unique_cards):
-        loaded_query = dict(
+        loaded_query = dict(  # noqa: C408
             episode_id=episode.id,
             interface_id=interface_id,
             library_name=library_name,
@@ -825,20 +841,17 @@ def load_title_card(
         loaded_query = dict(card_id=card.id)
     elif (len(card.episode.series.libraries) > 1
         and not settings.library_unique_cards):
-        loaded_query = dict(
+        loaded_query = dict(  # noqa: C408
             episode_id=card.episode.id,
             interface_id=interface_id,
             library_name=library_name,
         )
     else:
-        loaded_query = dict(
+        loaded_query = dict(  # noqa: C408
             episode_id=card.episode.id,
             interface_id=interface_id,
             library_name=library_name,
         )
-
-    # Delete previously Loaded entries
-    db.query(Loaded).filter_by(**loaded_query).delete()
 
     # Load Card
     target = (card.episode, card) if uid is None else (card.episode, card, uid)
@@ -851,6 +864,12 @@ def load_title_card(
     # Card not loaded, exit
     if not loaded_assets:
         log.debug(f'{card} could not be loaded')
+        return False
+
+    # Delete previously Loaded entries
+    db.query(Loaded).filter_by(**loaded_query).delete()
+    if db.query(Card).filter_by(id=card.id).first() is None:
+        db.rollback()
         return False
 
     # Card loaded, create Loaded asset and commit to database
