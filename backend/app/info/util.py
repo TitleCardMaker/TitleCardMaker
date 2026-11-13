@@ -1,4 +1,5 @@
 import contextlib
+from io import StringIO
 from typing import Any
 
 from plexapi.video import Episode as PlexEpisode
@@ -171,7 +172,7 @@ def match_episode_infos[RefT, SearchT](
 
     # Build a consolidated Rich table summarising the matching results.
     console_width = (config.CONSOLE_LOG_WIDTH or Console().size.width) - 12
-    console = Console(width=console_width, record=True)
+    console = Console(width=console_width, record=True, file=StringIO())
 
     table = Table(
         show_header=True,
