@@ -1,6 +1,6 @@
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
-from pydantic import AnyUrl
+from pydantic import AnyUrl, model_validator
 
 from app.schemas.base import Base
 
@@ -88,7 +88,7 @@ class PlexPlayer(Base):
 
 class PlexMetadata(Base):
     # librarySectionType: str
-    ratingKey: int
+    ratingKey: int | None = None
     # key: str
     # parentRatingKey: int
     # grandparentRatingKey: int
@@ -120,3 +120,16 @@ class PlexWebhook(Base):
     # Server: PlexServer
     # Player: PlexPlayer
     Metadata: PlexMetadata
+
+    # Verify a ratingKey was provided if the event type requires it
+    @model_validator(mode='after')
+    def verify_rating_key_requirement(self) -> Self:
+        if self.Metadata.ratingKey is None and self.event not in [
+            'admin.database.backup',
+            'admin.database.corrupted',
+            'device.new',
+            'playback.started',
+        ]:
+            raise ValueError('Missing required ratingKey for event type')
+
+        return self
