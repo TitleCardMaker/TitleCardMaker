@@ -556,14 +556,16 @@ class EpisodeInfo(DatabaseInfoContainer):
         # Coerce slug strings like "123456-the-title" or
         # "../the-title/123456" to integers
         if isinstance(tmdb_id, str):
-            if '-' in tmdb_id:
-                try:
-                    tmdb_id = int(tmdb_id.split('-', maxsplit=1)[0])
-                except ValueError:
-                    pass
-            elif '/' in tmdb_id:
+            # Parse path-style IDs first because names may contain
+            # hyphens between words
+            if '/' in tmdb_id:
                 try:
                     tmdb_id = int(tmdb_id.rsplit('/', maxsplit=1)[-1])
+                except ValueError:
+                    pass
+            elif '-' in tmdb_id:
+                try:
+                    tmdb_id = int(tmdb_id.split('-', maxsplit=1)[0])
                 except ValueError:
                     pass
 

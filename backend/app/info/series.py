@@ -490,16 +490,17 @@ class SeriesInfo(DatabaseInfoContainer):
             # "123456"
             if all(ch.isdigit() for ch in str(tmdb_id)):
                 tmdb_id = int(tmdb_id)
+            # "../the-title/123456"; this must go before "-" IDs because
+            # they may contain hyphens between words
+            elif '/' in tmdb_id:
+                try:
+                    tmdb_id = int(tmdb_id.rsplit('/', maxsplit=1)[-1])
+                except ValueError:
+                    pass
             # "123456-the-title"
             elif '-' in tmdb_id:
                 try:
                     tmdb_id = int(tmdb_id.split('-', maxsplit=1)[0])
-                except ValueError:
-                    pass
-            # "../the-title/123456"
-            elif '/' in tmdb_id:
-                try:
-                    tmdb_id = int(tmdb_id.rsplit('/', maxsplit=1)[-1])
                 except ValueError:
                     pass
 
