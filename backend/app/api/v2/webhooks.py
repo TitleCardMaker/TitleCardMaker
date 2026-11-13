@@ -129,7 +129,8 @@ async def process_plex_webhook(
 
     # Skip if not in the trigger list or if not the owner
     if (webhook.event not in trigger_on
-        and (not require_owner or (require_owner and webhook.owner))):
+        and (not require_owner or (require_owner and webhook.owner))
+    ):
         log.trace(f'Skipping Webhook of trigger "{webhook.event}"')
         return None
 
@@ -145,7 +146,7 @@ async def process_plex_webhook(
             ),
             timeout=timeout,
         )
-    except AsyncTimeoutError as exc:
+    except TimeoutError as exc:
         log.exception('Webhook request has timed out')
         raise HTTPException(
             status_code=504,

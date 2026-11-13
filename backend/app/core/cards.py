@@ -20,6 +20,7 @@ from app.core.sources import download_episode_source_images
 from app.core.templates import get_effective_templates
 from app.core.translate import translate_episode
 from app.db.query import get_font, get_media_interface
+from app.db.retry import retry_when_locked
 from app.dependencies import get_database, get_first_tmdb_interface
 from app.exceptions import (
     InvalidCardSettings,
@@ -44,6 +45,71 @@ from app.utils.paths import CleanPath
 from app.utils.tiered_settings import TieredSettings
 
 
+def _create_series_title_cards(db: Session, series: Series) -> None:
+    """
+    Refresh the Episode data, watch statuses, translations, and Source
+    Images of the given Series, and create all of its Title Cards.
+
+    Args:
+        db: Database to query and commit changes to.
+        series: Series to process.
+    """
+
+    # Refresh Episode data if Series is monitored
+    if series.status == 'monitored':
+        try:
+            refresh_episode_data(db, series, refresh_all_ids=True)
+        except HTTPException:
+            log.exception(f'Cannot refresh Episode data of {series}')
+    else:
+        log.trace(
+            f'{series} is unmonitored, not refreshing Episode '
+            f'data'
+        )
+
+    # Set watch statuses of all Episodes
+    try:
+        get_watched_statuses(db, series, series.episodes)
+    except HTTPException as exc:
+        log.debug(
+            f'Cannot query watched statuses of {series} - {exc}'
+        )
+
+    # Add translations if monitored
+    if series.status == 'monitored':
+        for episode in series.episodes:
+            translate_episode(db, episode, commit=False)
+        db.commit()
+    else:
+        log.trace(f'{series} is unmonitored, skipping translations')
+
+    # Download Source Images
+    if series.status == 'monitored':
+        for episode in series.episodes:
+            download_episode_source_images(
+                db, episode, raise_exc=False
+            )
+        db.commit()
+    else:
+        log.trace(
+            f'{series} is unmonitored, skipping Source Image '
+            f'selection'
+        )
+
+    # Create Cards for all Episodes
+    for episode in series.episodes:
+        try:
+            create_episode_cards(
+                db, episode, raise_exc=False
+            )
+        except InvalidCardSettings:
+            log.trace(f'{episode} - skipping Card creation')
+            continue
+        except HTTPException as exc:
+            if exc.status_code != 404:
+                log.exception(f'{episode} - skipping Card')
+
+
 def create_all_title_cards() -> None:
     """
     Schedule-able function to re/create all Title Cards for all Series
@@ -52,70 +118,26 @@ def create_all_title_cards() -> None:
 
     with next(get_database()) as db:
         # Get all Series
-        failures = 0 
+        failures = 0
+        consecutive_lock_failures = 0
         for series in db.query(Series).filter(Series.status !='disabled').all():
             log.trace(f'Starting to process {series}')
             try:
-                # Refresh Episode data if Series is monitored
-                if series.status == 'monitored':
-                    try:
-                        refresh_episode_data(db, series, refresh_all_ids=True)
-                    except HTTPException:
-                        log.exception(f'Cannot refresh Episode data of {series}')
-                else:
-                    log.trace(
-                        f'{series} is unmonitored, not refreshing Episode '
-                        f'data'
-                    )
-
-                # Set watch statuses of all Episodes
-                try:
-                    get_watched_statuses(db, series,series.episodes)
-                except HTTPException as exc:
-                    log.debug(
-                        f'Cannot query watched statuses of {series} - {exc}'
-                    )
-
-                # Add translations if monitored
-                if series.status == 'monitored':
-                    for episode in series.episodes:
-                        translate_episode(db, episode, commit=False)
-                    db.commit()
-                else:
-                    log.trace(f'{series} is unmonitored, skipping translations')
-
-                # Download Source Images
-                if series.status == 'monitored':
-                    for episode in series.episodes:
-                        download_episode_source_images(
-                            db, episode, raise_exc=False
-                        )
-                    db.commit()
-                else:
-                    log.trace(
-                        f'{series} is unmonitored, skipping Source Image '
-                        f'selection'
-                    )
-
-                # Create Cards for all Episodes
-                for episode in series.episodes:
-                    try:
-                        create_episode_cards(
-                            db, episode, raise_exc=False
-                        )
-                    except InvalidCardSettings:
-                        log.trace(f'{episode} - skipping Card creation')
-                        continue
-                    except HTTPException as exc:
-                        if exc.status_code != 404:
-                            log.exception(f'{episode} - skipping Card')
+                # Process this Series, retrying it if the database is locked
+                retry_when_locked(
+                    lambda series=series: _create_series_title_cards(db, series),
+                    db,
+                    description=f'{series} Card creation',
+                )
+                consecutive_lock_failures = 0
             except (PendingRollbackError, OperationalError):
-                if failures > 10:
-                    log.exception('Database is extremely busy, stopping Task')
+                # Retries exhausted (or non-lock error) - skip this Series,
+                # but stop if the database seems persistently unavailable
+                log.exception(f'{series} Database error creating Cards')
+                consecutive_lock_failures += 1
+                if consecutive_lock_failures >= 3:
+                    log.error('Database is persistently unavailable - stopping Task')
                     break
-                failures += 1
-                log.exception('Database is busy, sleeping..')
-                sleep(30)
             except Exception:
                 if failures > 10:
                     log.critical('Many errors have occurred - exiting')

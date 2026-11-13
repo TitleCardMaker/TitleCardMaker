@@ -20,7 +20,6 @@ from app.schemas.base import (
     FontSize,
 )
 
-
 LinePosition = Literal['top', 'bottom']
 
 
@@ -173,7 +172,8 @@ class OverlineTitleCard(BaseCardType):
         'title_text',
     )
 
-    def __init__(self, *,
+    def __init__(self,
+            *,
             source_file: Path,
             card_file: Path,
             title_text: str,
@@ -306,7 +306,9 @@ class OverlineTitleCard(BaseCardType):
         elif self.hide_episode_text:
             index_text = self.season_text
         else:
-            index_text = f'{self.season_text} {self.separator} {self.episode_text}'
+            index_text = (
+                f'{self.season_text} {self.separator} {self.episode_text}'
+            )
 
         # Determine vertical position based on which element this text is
         vertical_shift = self.font_vertical_shift
@@ -393,12 +395,13 @@ class OverlineTitleCard(BaseCardType):
                 )
             )
 
-            # Draw nothing if either rectangle would invert or is too short
-            if (left_rectangle.start.x > left_rectangle.end.x
-                or right_rectangle.start.x > right_rectangle.end.x
-                or left_rectangle.end.x - left_rectangle.start.x < 20
-                or right_rectangle.end.x - right_rectangle.start.x < 20):
-                return []
+        # Draw nothing if either rectangle would invert or is too short
+        if (left_rectangle.start.x > left_rectangle.end.x
+            or right_rectangle.start.x > right_rectangle.end.x
+            or left_rectangle.end.x - left_rectangle.start.x < 20
+            or right_rectangle.end.x - right_rectangle.start.x < 20
+        ):
+            return []
 
         return [
             f'-fill "{self.line_color}"',

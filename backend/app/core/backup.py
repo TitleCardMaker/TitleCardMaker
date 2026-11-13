@@ -114,7 +114,19 @@ def backup_data(version: str | Version) -> DataBackup:
 
     # Backup database
     if database.exists():
-        file_copy(database, database_backup)
+        # Use SQLite's online backup API rather than copying the file;
+        # in WAL mode recent writes may still be in the -wal file, which
+        # a plain file copy would miss
+        source = connect(database)
+        destination = connect(database_backup)
+        try:
+            source.backup(destination)
+            # Backup inherits WAL mode; revert so no -wal/-shm sidecar
+            # files are created next to the backup when it is opened
+            destination.execute('PRAGMA journal_mode=DELETE')
+        finally:
+            destination.close()
+            source.close()
         log.info(f'Performed database backup ({database_backup})')
     else:
         log.warning(f'Cannot backup database from "{database.resolve()}"')
@@ -155,7 +167,14 @@ def restore_backup(backup: DataBackup | str, /):
 
     # Restore database
     if database.exists():
-        file_copy(database, CONFIG_ROOT / 'db.sqlite')
+        # Remove stale WAL / shared-memory files, which belong to the
+        # database being replaced and must not be applied to the backup
+        live_database = CONFIG_ROOT / 'db.sqlite'
+        for suffix in ('-wal', '-shm'):
+            live_database.with_name(live_database.name + suffix).unlink(
+                missing_ok=True
+            )
+        file_copy(database, live_database)
         log.debug(f'Restored backup from "{database}"')
     else:
         log.warning(f'Cannot restore backup from "{database}"')

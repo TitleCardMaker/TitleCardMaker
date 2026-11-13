@@ -2,12 +2,13 @@ from datetime import timedelta
 from time import sleep
 
 from fastapi import BackgroundTasks, HTTPException
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, PendingRollbackError
 from sqlalchemy.orm import Session
 
 from app.core.cards import delete_cards
 from app.core.series import add_series, delete_series
 from app.db.query import get_all_templates, get_interface
+from app.db.retry import retry_when_locked
 from app.dependencies import get_database
 from app.logging.logger import log
 from app.models.card import Card
@@ -41,50 +42,75 @@ def sync_all() -> None:
         sleep(60)
         attempts -= 1
 
-    with next(get_database()) as db:
-        # Exit if there are no Syncs
-        if not (syncs := db.query(Sync).all()):
-            return None
+    try:
+        with next(get_database()) as db:
+            # Exit if there are no Syncs
+            if not (syncs := db.query(Sync).all()):
+                return None
 
-        # Run each Sync
-        for sync in syncs:
-            try:
-                run_sync(db, sync)
-            except HTTPException as exc:
-                log.exception(f'{sync} Error Syncing - {exc.detail}')
-            except OperationalError:
-                log.debug('Database is busy, sleeping..')
-                sleep(30)
+            # Run each Sync, retrying it if the database is locked
+            for sync in syncs:
+                try:
+                    retry_when_locked(
+                        lambda sync=sync: run_sync(db, sync),
+                        db,
+                        description=f'{sync} Sync',
+                    )
+                except HTTPException as exc:
+                    log.exception(f'{sync} Error Syncing - {exc.detail}')
+                except (OperationalError, PendingRollbackError):
+                    log.exception(f'{sync} Database error while Syncing')
+                finally:
+                    # Never leave a Sync marked as running after it ends
+                    CURRENTLY_RUNNING_SYNC = None
 
-        # Remove un-synced Series if toggled
-        if settings.delete_unsynced_series:
-            # Require Series to be unsynced for the configured number of
-            # days
-            cutoff = (
-                settings.config.now()
-                - timedelta(days=settings.config.UNSYNCED_SERIES_RETENTION_DAYS)
-            )
+            # Remove un-synced Series if toggled
+            if settings.delete_unsynced_series:
+                try:
+                    retry_when_locked(
+                        lambda: _delete_unsynced_series(db),
+                        db,
+                        description='Unsynced Series deletion',
+                    )
+                except (OperationalError, PendingRollbackError):
+                    log.exception('Database error deleting unsynced Series')
+    finally:
+        CURRENTLY_RUNNING_SYNC = None
 
-            # Delete all Series which do not have an associated Sync
-            to_delete = (
-                db.query(Series)
-                    .filter(Series.sync_id.is_(None))
-                    .filter(Series.last_synced < cutoff)
-                    .all()
-            )
-            for series in to_delete:
-                # Delete Cards and Loaded objects
-                delete_cards(
-                    db,
-                    db.query(Card).filter_by(series_id=series.id),
-                    db.query(Loaded).filter_by(series_id=series.id),
-                    commit=False,
-                )
-                # Delete Series itself
-                delete_series(db, series, commit_changes=False)
-            db.commit()
 
-    CURRENTLY_RUNNING_SYNC = None
+def _delete_unsynced_series(db: Session) -> None:
+    """
+    Delete all Series (and their Cards) which have not been associated
+    with a Sync for longer than the configured retention period.
+
+    Args:
+        db: Database to query for and delete Series from.
+    """
+
+    # Require Series to be unsynced for the configured number of days
+    cutoff = (
+        settings.config.now()
+        - timedelta(days=settings.config.UNSYNCED_SERIES_RETENTION_DAYS)
+    )
+
+    # Delete all Series which do not have an associated Sync
+    to_delete = (
+        db.query(Series)
+            .filter(Series.sync_id.is_(None))
+            .filter(Series.last_synced < cutoff)
+            .all()
+    )
+    for series in to_delete:
+        # Delete Cards and Loaded objects
+        delete_cards(
+            db,
+            db.query(Card).filter_by(series_id=series.id),
+            db.query(Loaded).filter_by(series_id=series.id),
+            commit=False,
+        )
+        # Delete Series itself
+        delete_series(db, series, commit_changes=False)
+    db.commit()
 
 
 def add_sync(

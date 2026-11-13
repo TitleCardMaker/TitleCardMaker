@@ -94,6 +94,23 @@ def register_custom_functions(
         'unidecode', 1, lambda s: unidecode(s, errors='preserve')
     )
 
+@listens_for(engine, 'connect')
+def set_sqlite_pragmas(
+        dbapi_connection,
+        connection_record, # pylint: disable=unused-argument
+    ) -> None:
+    """
+    When the engine is connected, enable Write-Ahead Logging so that
+    readers no longer block (or get blocked by) the single writer, which
+    removes the vast majority of "database is locked" errors. The
+    synchronous mode is relaxed to NORMAL, which is safe under WAL.
+    """
+
+    cursor = dbapi_connection.cursor()
+    cursor.execute('PRAGMA journal_mode=WAL')
+    cursor.execute('PRAGMA synchronous=NORMAL')
+    cursor.close()
+
 @listens_for(blueprint_engine, 'connect')
 def register_custom_functions_blueprints(
         dbapi_connection,
