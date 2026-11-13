@@ -317,7 +317,7 @@ class contextualize_request:
             if record_context_id == self._context_id:
                 self._log_buffer.append(self._format_record(message.record))
 
-        self._sink_id = _global_log.add(sink, level='TRACE')
+        self._sink_id = _global_log.add(sink, level=config.CONSOLE_LOG_LEVEL)
 
         return self, self._logger
 
