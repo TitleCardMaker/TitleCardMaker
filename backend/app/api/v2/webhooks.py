@@ -1,4 +1,4 @@
-from asyncio import wait_for, TimeoutError as AsyncTimeoutError
+from asyncio import wait_for
 from time import sleep
 
 from fastapi import (
@@ -8,7 +8,7 @@ from fastapi import (
     Depends,
     Query,
     Request,
-    UploadFile
+    UploadFile,
 )
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import HTTPException
@@ -29,13 +29,14 @@ from app.core.translate import translate_episode
 from app.core.webhooks import process_rating_key
 from app.db.query import get_episode, get_media_interface
 from app.dependencies import (
+    InterfaceGroup,
+    PlexInterface,
+    SonarrInterface,
     get_database,
     get_sonarr_interfaces,
     require_plex_interface,
-    InterfaceGroup,
-    SonarrInterface,
-    PlexInterface
 )
+from app.exceptions import InvalidCardSettings
 from app.info.episode import EpisodeInfo
 from app.info.series import SeriesInfo
 from app.interfaces.base import WatchedStatus
@@ -44,10 +45,10 @@ from app.models.card import Card
 from app.models.connection import Connection
 from app.models.episode import Episode
 from app.models.loaded import Loaded
-from app.models.series import Library as SeriesLibrary, Series
+from app.models.series import Library as SeriesLibrary
+from app.models.series import Series
 from app.schemas.series import NewSeries
 from app.schemas.webhooks import PlexWebhook, SonarrWebhook
-
 
 # Create sub router for all /webhooks API requests
 webhook_router = APIRouter(
@@ -58,11 +59,11 @@ webhook_router = APIRouter(
 
 @webhook_router.post('/plex/rating-key', tags=['Plex'])
 def create_cards_for_plex_rating_key(
-        key: int = Body(...),
-        snapshot: bool = Query(default=True),
-        db: Session = Depends(get_database),
-        plex_interface: PlexInterface = Depends(require_plex_interface),
-    ) -> None:
+    key: int = Body(...),
+    snapshot: bool = Query(default=True),
+    db: Session = Depends(get_database),
+    plex_interface: PlexInterface = Depends(require_plex_interface),
+) -> None:
     """
     Create the Title Card for the item associated with the given Plex
     Rating Key. This item can be a Show, Season, or Episode. This
@@ -82,17 +83,17 @@ def create_cards_for_plex_rating_key(
 
 @webhook_router.post('/plex', tags=['Plex'])
 async def process_plex_webhook(
-        request: Request,
-        # FastAPI cannot parse the payload, for some reason, so this
-        # needs to be parsed from the request.form() directly
-        # webhook: PlexWebhook = Form(...),
-        snapshot: bool = Query(default=True),
-        require_owner: bool = Query(default=True),
-        trigger_on: str = Query(default='library.new,media.scrobble'),
-        timeout: int = Query(min=5, max=600, default=300),
-        db: Session = Depends(get_database),
-        plex_interface: PlexInterface = Depends(require_plex_interface),
-    ) -> None:
+    request: Request,
+    # FastAPI cannot parse the payload, for some reason, so this
+    # needs to be parsed from the request.form() directly
+    # webhook: PlexWebhook = Form(...),
+    snapshot: bool = Query(default=True),
+    require_owner: bool = Query(default=True),
+    trigger_on: str = Query(default='library.new,media.scrobble'),
+    timeout: int = Query(min=5, max=600, default=300),
+    db: Session = Depends(get_database),
+    plex_interface: PlexInterface = Depends(require_plex_interface),
+) -> None:
     """
     Process the items defined in the given Plex Webhook. The Webhook
     data must be passed as a multipart Form inside the Request payment.
@@ -129,7 +130,7 @@ async def process_plex_webhook(
 
     # Skip if not in the trigger list or if not the owner
     if (webhook.event not in trigger_on
-        and (not require_owner or (require_owner and webhook.owner))
+        or (require_owner and not webhook.owner)
     ):
         log.trace(f'Skipping Webhook of trigger "{webhook.event}"')
         return None
@@ -244,10 +245,15 @@ def create_cards_for_sonarr_webhook(
         # Look for source, add translation, create Card if source exists
         images = download_episode_source_images(db, episode)
         translate_episode(db, episode)
-        if not images or not any(images):
+        if not any(images):
             log.info(f'{episode} has no source image - skipping')
             continue
-        create_episode_cards(db, episode)
+    
+        try:
+            create_episode_cards(db, episode)
+        except InvalidCardSettings:
+            log.exception(f'Unable to create Title Card for {episode} - skipping')
+            continue
 
         # Refresh this Episode so that relational Card objects are
         # updated, preventing stale (deleted) Cards from being used in
@@ -280,10 +286,10 @@ def create_cards_for_sonarr_webhook(
 
 @webhook_router.post('/sonarr/series/delete', tags=['Sonarr'])
 def delete_series_via_sonarr_webhook(
-        webhook: SonarrWebhook,
-        delete_title_cards: bool = Query(default=True),
-        db: Session = Depends(get_database),
-    ) -> None:
+    webhook: SonarrWebhook,
+    delete_title_cards: bool = Query(default=True),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the Series defined in the given Webhook.
 
@@ -332,14 +338,14 @@ def delete_series_via_sonarr_webhook(
 
 @webhook_router.post('/sonarr/series/add', tags=['Sonarr'])
 def add_series_via_sonarr_webhook(
-        background_tasks: BackgroundTasks,
-        webhook: SonarrWebhook,
-        connection_id: int | None = Query(default=None),
-        db: Session = Depends(get_database),
-        sonarr_interfaces: InterfaceGroup[int, SonarrInterface] = Depends(
-            get_sonarr_interfaces
-        ),
-    ) -> None:
+    background_tasks: BackgroundTasks,
+    webhook: SonarrWebhook,
+    connection_id: int | None = Query(default=None),
+    db: Session = Depends(get_database),
+    sonarr_interfaces: InterfaceGroup[int, SonarrInterface] = Depends(
+        get_sonarr_interfaces
+    ),
+) -> None:
     """
     Add the Series defined in the given Webhook.
 
@@ -446,7 +452,6 @@ def remove_image_background(
 
     # Stream the response back to the client
     def iterfile():
-        for chunk in response.iter_content(chunk_size=4096):
-            yield chunk
+        yield from response.iter_content(chunk_size=4096)
 
     return StreamingResponse(iterfile(), media_type='image/png')
