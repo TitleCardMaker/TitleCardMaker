@@ -98,7 +98,16 @@ def process_rating_key(
                     f'Cannot find Episode for {series_info} {episode_info}'
                 )
                 continue
-        elif new_only and all(ep not in new_episodes for ep in episodes):
+        # If we're only adding a new Episode, skip if there are no new
+        # episodes to add OR if the episode already has a loaded card
+        elif new_only and all(
+            ep not in new_episodes and ep.cards and ep.loaded
+            for ep in episodes
+        ):
+            log.debug(
+                f'Skipping Episode {episode_info} as it already has a '
+                f'loaded card'
+            )
             continue
 
         # Get first Episode that matches this Series
