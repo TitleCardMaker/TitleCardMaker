@@ -156,9 +156,9 @@ async def process_plex_webhook(
 
 @webhook_router.post('/sonarr/cards', tags=['Sonarr'])
 def create_cards_for_sonarr_webhook(
-        webhook: SonarrWebhook = Body(...),
-        db: Session = Depends(get_database),
-    ) -> None:
+    webhook: SonarrWebhook = Body(...),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Create the Title Card for the items associated with the given Sonarr
     Webhook payload. This is practically identical to the `/key`
@@ -244,7 +244,7 @@ def create_cards_for_sonarr_webhook(
         # Look for source, add translation, create Card if source exists
         images = download_episode_source_images(db, episode)
         translate_episode(db, episode)
-        if not images:
+        if not images or not any(images):
             log.info(f'{episode} has no source image - skipping')
             continue
         create_episode_cards(db, episode)
@@ -269,10 +269,10 @@ def create_cards_for_sonarr_webhook(
                     attempts=6,
                 )
             else:
-                log.debug((
+                log.debug(
                     f'Not loading {series_info} {episode_info} into library '
                     f'"{library["name"]}" - no valid Connection'
-                ))
+                )
                 continue
 
     return None
