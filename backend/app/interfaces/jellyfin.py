@@ -490,6 +490,26 @@ class JellyfinInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface
                 f'Series "{series_info}" was not found under library '
                 f'"{library_name}" in Jellyfin'
             )
+
+            # If the stored ID is confirmed to no longer exist, remove
+            # it so the stale ID is not persisted and re-queried. Only
+            # do so on an explicit 404 so that transient errors do not
+            # wipe valid IDs.
+            if (
+                (id_ := series_info.jellyfin_id.get_id(
+                    self._interface_id, library_name
+                )) is not None
+                and self._session.is_not_found(
+                    f'/Items/{id_}', parameters={'userId': self.user_id},
+                )
+            ):
+                log.info(
+                    f'Removing stale Jellyfin ID ({id_}) of "{series_info}"'
+                )
+                series_info.jellyfin_id.delete_id(
+                    self._interface_id, library_name
+                )
+
             return None
 
         series_info.jellyfin_id.delete_id(self._interface_id, library_name)
