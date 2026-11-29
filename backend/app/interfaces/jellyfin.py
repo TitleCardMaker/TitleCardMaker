@@ -254,10 +254,10 @@ class JellyfinInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface
 
             # No item found, ID must be invalid - reset and re-query
             log.trace(
-                f'Emby ID ({id_}) has been dynamically re-assigned. Querying '
-                f'for new one..'
+                f'Jellyfin ID ({id_}) has been dynamically re-assigned or '
+                f'removed. Querying for new one..'
             )
-            series_info.emby_id.delete_id(self._interface_id, library_name)
+            series_info.jellyfin_id.delete_id(self._interface_id, library_name)
 
         # Get ID of this library
         if (library_id := self.libraries.get(library_name)) is None:

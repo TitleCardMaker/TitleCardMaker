@@ -19,7 +19,9 @@ from typing import (
 import urllib3
 from PIL import Image
 from pydantic import BaseModel, ValidationError
-from requests import JSONDecodeError, ReadTimeout, Response, Session, get
+from requests import (
+    JSONDecodeError, ReadTimeout, RequestException, Response, Session, get
+)
 from tenacity import retry, stop_after_attempt, wait_exponential, wait_fixed
 
 from app.logging.logger import log
@@ -462,6 +464,12 @@ class WebSession:
                 log.trace(f'Response: {response.text}')
                 return None
 
+        # A 404 means the resource does not exist; the body is an error
+        # object, not the requested model, so do not attempt to parse it
+        if response.status_code == 404:
+            log.debug(f'Resource not found: {response.url}')
+            return None
+
         # If the response model was provided as a list - i.e. list[...]
         # then parse each item against the model
         if get_origin(response_model) in (list, list.__class__):
@@ -491,6 +499,39 @@ class WebSession:
                 return None
 
         return None
+
+
+    def is_not_found(self,
+            endpoint: str,
+            *,
+            parameters: dict[str, Any] = {},
+        ) -> bool:
+        """
+        Determine whether a GET request to the given endpoint is
+        answered with an HTTP 404.
+
+        Args:
+            endpoint: Endpoint to submit the GET request to.
+            parameters: Parameters to pass to the GET request. These
+                will be merged with the base parameters for this
+                session.
+
+        Returns:
+            True only if the server explicitly responded with a 404.
+            False for any other response, or if the request failed
+            (e.g. timeout, connection error), as the resource's
+            existence cannot be confirmed in those cases.
+        """
+
+        try:
+            response = self._request('GET', endpoint, parameters=parameters)
+        except RequestException:
+            log.exception(
+                f'Error while requesting {self._base_url}/{endpoint}'
+            )
+            return False
+
+        return response.status_code == 404
 
 
     def get_raw(self,

@@ -579,7 +579,10 @@ class Series(Base):
         """
         Set all ID attributes of this object from the given SeriesInfo.
         This WILL override any existing ID information of this object,
-        unless that entire ID within `info` is empty.
+        unless that entire ID within `info` is empty. The exception is
+        the interface ID's (Emby, Jellyfin, Sonarr), which are cleared
+        if they are empty within `info`, as these are removed when a
+        series no longer exists on the interface.
 
         Args:
             info: SeriesInfo containing ID information to set.
@@ -591,7 +594,16 @@ class Series(Base):
 
         changed = False
         for id_type, id_ in info.ids.items():
-            if id_ and (current := getattr(self, id_type)) != id_:
+            current = getattr(self, id_type)
+            # Interface ID's can be cleared; others only overwritten
+            if id_type in ('emby_id', 'jellyfin_id', 'sonarr_id'):
+                if (current or '') != id_:
+                    log.trace(
+                        f'Series[{self.id}].{id_type} = {current} -> {id_}'
+                    )
+                    setattr(self, id_type, id_)
+                    changed = True
+            elif id_ and current != id_:
                 log.trace(f'Series[{self.id}].{id_type} = {current} -> {id_}')
                 setattr(self, id_type, id_)
                 changed = True
