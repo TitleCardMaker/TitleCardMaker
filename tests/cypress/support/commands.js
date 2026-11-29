@@ -303,6 +303,54 @@ Cypress.Commands.add(
 );
 
 /**
+ * Visit the Add Series page and wait for it to finish initializing.
+ *
+ * The Connection, Library, and Template dropdowns are populated
+ * asynchronously (and re-initialized once all data has loaded), so
+ * interacting with them before that point is racy - the dropdown menus
+ * can be closed out from under Cypress mid-click.
+ */
+Cypress.Commands.add('visitAddPage', () => {
+  cy.visit('/add');
+  cy.get('#main-content').should('be.visible');
+
+  // Templates are the last thing populated by the page's init function
+  cy.get('#series-search [data-value="interface_id"] > .menu > .item')
+    .should('have.length.at.least', 1);
+  cy.get('#libraries-dropdown > .menu > .item').should('have.length.at.least', 1);
+  cy.get('#templates-dropdown > .menu > .item').should('have.length.at.least', 1);
+});
+
+/**
+ * Open a dropdown and click the item(s) with the given text.
+ * @example
+ * cy.selectDropdownItems('#libraries-dropdown', ['TV 4K', 'Anime'])
+ */
+Cypress.Commands.add(
+  'selectDropdownItems',
+  /**
+   * @param {string} dropdownSelector - Selector of the dropdown element.
+   * @param {string|string[]} itemTexts - Text (or texts) of the items to click.
+   * The first item whose text contains each value is clicked.
+   */
+  (dropdownSelector, itemTexts) => {
+    const texts = Array.isArray(itemTexts) ? itemTexts : [itemTexts];
+
+    // Open the dropdown once, wait for the menu to be shown
+    cy.get(dropdownSelector).click();
+    cy.get(`${dropdownSelector} > .menu`).should('be.visible');
+
+    // Click each item; multi-select dropdowns stay open between clicks
+    texts.forEach((text) => {
+      cy.get(`${dropdownSelector} > .menu > .item`)
+        .filter(':visible')
+        .contains(text)
+        .click();
+    });
+  }
+);
+
+/**
  * Click the "New Connection" button for a connection type panel.
  * @param {number} index - Zero-based panel index (Emby=0, Jellyfin=1, ...).
  */
