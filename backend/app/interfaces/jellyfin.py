@@ -7,6 +7,7 @@ from typing import (
     Literal,
     overload,
 )
+from urllib.parse import quote
 
 from fastapi import HTTPException
 
@@ -83,7 +84,9 @@ class JellyfinInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface
 
         Args:
             url: The API url communicating with Jellyfin.
-            api_key: The API key for API requests.
+            api_key: The API key for API requests. This is sent in the
+                `Authorization` header, as Jellyfin 12 no longer
+                accepts the `api_key` query parameter.
             username: Username of the Jellyfin account to get watch
                 statuses of.
             use_ssl: Whether to use SSL in all requests.
@@ -99,14 +102,23 @@ class JellyfinInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface
         self._interface_id = interface_id
         self.session = WebInterface('Jellyfin', use_ssl)
         self.url = url.removesuffix('/')
-        self.__params = {'api_key': api_key}
         self.libraries = {}
         self.user_id = ''
+
+        # Jellyfin 12+ removed the `api_key` query parameter; the API key
+        # must be sent in the Authorization header (also valid on 10.x)
+        authorization = ', '.join((
+            f'MediaBrowser Token="{quote(api_key, safe="")}"',
+            'Client="TitleCardMaker"',
+            'Device="TitleCardMaker"',
+            'DeviceId="TitleCardMaker"',
+            'Version="2"',
+        ))
 
         self._session = WebSession(
             url,
             verify_ssl=use_ssl,
-            base_parameters={'api_key': api_key},
+            base_headers={'Authorization': authorization},
             timeout=config.JELLYFIN_REQUEST_TIMEOUT,
         )
 
@@ -584,7 +596,9 @@ class JellyfinInterface(MediaServer, EpisodeDataSource, SyncInterface, Interface
                 year=result.production_year,
                 ongoing=result.status == 'Continuing',
                 overview=result.overview or 'No overview available',
-                poster=f'{self.url}/Items/{result.id}/Images/Primary?quality=75',
+                poster=(
+                    f'{self.url}/Items/{result.id}/Images/Primary?quality=75'
+                ),
                 imdb_id=result.provider_ids.get('Imdb'),
                 tmdb_id=result.provider_ids.get('Tmdb'), # type: ignore
                 tvdb_id=result.provider_ids.get('Tvdb'), # type: ignore

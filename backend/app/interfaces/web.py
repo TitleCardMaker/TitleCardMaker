@@ -351,17 +351,20 @@ class WebSession:
             *,
             verify_ssl: bool = True,
             base_parameters: dict[str, Any] = {},
+            base_headers: dict[str, str] | None = None,
             timeout: int = 15,
         ) -> None:
         """
         Construct a new instance of a WebSession. This creates a new
-        session for the given base URL and parameters.
+        session for the given base URL, parameters, and headers.
 
         Args:
             base_url: Base URL to use for all requests.
             verify_ssl: Whether to verify SSL connections with this
                 session.
             base_parameters: Base parameters to use for all requests.
+            base_headers: Base headers to use for all requests.
+            timeout: Timeout (in seconds) for all requests.
         """
 
         self.session = Session()
@@ -370,6 +373,7 @@ class WebSession:
         self._base_url = base_url.removesuffix('/')
         self._timeout = timeout
         self._base_parameters = base_parameters
+        self._base_headers = base_headers or {}
 
 
     def _request(self,
@@ -388,6 +392,9 @@ class WebSession:
             endpoint: Endpoint to submit the request to.
             parameters: Parameters to pass to the request. These will
                 be merged with the base parameters for this session.
+            data: Body of the request.
+            headers: Headers to pass to the request. These will be
+                merged with the base headers for this session.
 
         Returns:
             The response from the request.
@@ -398,7 +405,7 @@ class WebSession:
             f'{self._base_url}/{endpoint.removeprefix("/")}',
             params=self._base_parameters | parameters,
             data=data,
-            headers=headers,
+            headers=self._base_headers | (headers or {}),
             timeout=self._timeout,
         )
 

@@ -19,6 +19,12 @@ As a Media Server, Jellyfin can serve as an
 [Image Source](../../user_guide/settings.md#image-source-priority), and as a
 location where Title Cards are uploaded to.
 
+!!! note "Jellyfin 12 Support"
+
+    TCM authenticates with Jellyfin via the `Authorization` header, which is
+    compatible with both Jellyfin 12 (which removed the legacy `api_key`
+    parameter) and older versions.
+
 1. Under the Jellyfin section, click the
 <span class="example md-button">Add Connection</span> button.
 
