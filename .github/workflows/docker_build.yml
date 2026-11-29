@@ -265,24 +265,33 @@ jobs:
           regctl image copy ${{ steps.meta.outputs.tags }} \
             ${{ env.DOCKER_HUB_IMGNAME }}:${{ inputs.addl_tag }}
 
-      # Also publish vMAJOR.MINOR and vMAJOR aliases for semver releases
+      # Also publish MAJOR.MINOR.PATCH, MAJOR.MINOR, and MAJOR aliases for
+      # semver releases, both bare and with a "v" prefix (for compatibility)
       - name: Publish semver alias tags
         if: ${{ inputs.publish_semver_aliases }}
         run: |
           TAG="${{ inputs.tag }}"
-          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Tag '$TAG' is not vMAJOR.MINOR.PATCH; skipping aliases"
+          if [[ ! "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag '$TAG' is not MAJOR.MINOR.PATCH; skipping aliases"
             exit 0
           fi
-          MAJOR_MINOR="${TAG%.*}"
-          MAJOR="${TAG%%.*}"
-          for dest in \
-            "${{ env.DOCKER_IMGNAME }}:${MAJOR_MINOR}" \
-            "${{ env.DOCKER_IMGNAME }}:${MAJOR}" \
-            "${{ env.DOCKER_HUB_IMGNAME }}:${MAJOR_MINOR}" \
-            "${{ env.DOCKER_HUB_IMGNAME }}:${MAJOR}"
+          # Normalize to a bare version, then derive the shorter aliases
+          FULL="${TAG#v}"
+          MAJOR_MINOR="${FULL%.*}"
+          MAJOR="${FULL%%.*}"
+          for alias in \
+            "${FULL}" "${MAJOR_MINOR}" "${MAJOR}" \
+            "v${FULL}" "v${MAJOR_MINOR}" "v${MAJOR}"
           do
-            regctl image copy "${{ steps.meta.outputs.tags }}" "${dest}"
+            for image in "${{ env.DOCKER_IMGNAME }}" "${{ env.DOCKER_HUB_IMGNAME }}"; do
+              dest="${image}:${alias}"
+              # Skip the tag that was already published above
+              if [ "${dest}" = "${{ steps.meta.outputs.tags }}" ] \
+                || [ "${dest}" = "${{ env.DOCKER_HUB_IMGNAME }}:${{ inputs.tag }}" ]; then
+                continue
+              fi
+              regctl image copy "${{ steps.meta.outputs.tags }}" "${dest}"
+            done
           done
 
       # Delete untagged images

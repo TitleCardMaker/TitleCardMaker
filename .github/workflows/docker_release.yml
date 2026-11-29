@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,20 +36,23 @@ jobs:
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Using tag ${TAG}"
 
+      # Compare versions ignoring any leading "v"
       - name: Verify .version matches tag
+        id: version
         run: |
           TAG="${{ steps.tag.outputs.tag }}"
           FILE_VERSION=$(tr -d '[:space:]' < backend/.version)
-          if [ "$FILE_VERSION" != "$TAG" ]; then
+          if [ "${FILE_VERSION#v}" != "${TAG#v}" ]; then
             echo "backend/.version is '${FILE_VERSION}' but tag is '${TAG}'"
             exit 1
           fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
   docker-release:
     needs: verify
     uses: ./.github/workflows/docker_build.yml
     with:
-      tag: ${{ needs.verify.outputs.tag }}
+      tag: ${{ needs.verify.outputs.version }}
       addl_tag: latest
       is_develop: false
       publish_semver_aliases: true

@@ -1,5 +1,7 @@
 name: Docker Main Release
 
+# Build and publish Docker images on every push to main, tagged with the
+# semantic version defined in backend/.version
 on:
   workflow_dispatch:
   push:
@@ -7,11 +9,34 @@ on:
       - main
 
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Read and validate the version, stripping any leading "v"
+      - name: Read version from backend/.version
+        id: version
+        run: |
+          RAW=$(tr -d '[:space:]' < backend/.version)
+          if [[ ! "$RAW" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "backend/.version '${RAW}' is not a valid semantic version"
+            exit 1
+          fi
+          echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
+          echo "Using version ${RAW#v}"
+
   docker-main:
+    needs: version
     uses: ./.github/workflows/docker_build.yml
     with:
-      tag: latest
-      addl_tag: main
+      tag: ${{ needs.version.outputs.version }}
+      addl_tag: latest
+      is_develop: false
+      publish_semver_aliases: true
     secrets:
       CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
       DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
