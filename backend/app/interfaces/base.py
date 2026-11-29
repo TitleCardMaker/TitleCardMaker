@@ -746,3 +746,10 @@ class InterfaceGroup(
 
         if interface_id in self.interfaces:
             del self.interfaces[interface_id]
+
+
+    def clear(self) -> None:
+        """Remove all Interfaces (initialized or not) from this group."""
+
+        self.interfaces.clear()
+        self._uninitialized.clear()

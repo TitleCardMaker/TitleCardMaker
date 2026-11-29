@@ -3,6 +3,14 @@ from sqlalchemy import MetaData, text
 from sqlalchemy.orm import Session
 
 from app.api.v2 import v2_router
+from app.db.interfaces import (
+    EmbyInterfaces,
+    JellyfinInterfaces,
+    PlexInterfaces,
+    SonarrInterfaces,
+    TMDbInterfaces,
+    TVDbInterfaces,
+)
 from app.dependencies import get_database
 from app.logging.logger import log
 from app.settings import reset_settings, settings
@@ -57,5 +65,16 @@ def reset_database(db: Session = Depends(get_database)) -> None:
         log.debug(f'Deleting SQL Table "{table.name}"')
         db.execute(table.delete())
     db.commit()
+
+    # Remove all cached Interfaces so none outlive their Connections
+    for interface_group in (
+        EmbyInterfaces,
+        JellyfinInterfaces,
+        PlexInterfaces,
+        SonarrInterfaces,
+        TMDbInterfaces,
+        TVDbInterfaces,
+    ):
+        interface_group.clear()
 
     reset_settings()
