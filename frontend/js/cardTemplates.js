@@ -234,6 +234,17 @@ function updateTemplate(templateId) {
     }
   });
 
+  // Build season_titles object from the paired range/value inputs. An empty
+  // object is sent when there are none so that existing titles are cleared
+  const seasonTitles = {};
+  $(`#template-id${templateId} input[name="season_title_ranges"]`).each(function(index) {
+    const range = $(this).val();
+    const value = $(`#template-id${templateId} input[name="season_title_values"]`).eq(index).val();
+    if (range && value) {
+      seasonTitles[range] = value;
+    }
+  });
+
   const data = {
     name: $(`#template-id${templateId} input[name="name"]`).val(),
     filters: parseList(
@@ -250,12 +261,7 @@ function updateTemplate(templateId) {
     watched_style: $(`#template-id${templateId} input[name="watched_style"]`).val() || null,
     unwatched_style: $(`#template-id${templateId} input[name="unwatched_style"]`).val() || null,
     hide_season_text: $(`#template-id${templateId} input[name="hide_season_text"]`).val() || null,
-    season_title_ranges: parseList(
-        Array.from(document.querySelectorAll(`#template-id${templateId} input[name="season_title_ranges"]`)).map(input => input.value),
-      ),
-    season_title_values: parseList(
-        Array.from(document.querySelectorAll(`#template-id${templateId} input[name="season_title_values"]`)).map(input => input.value),
-      ),
+    season_titles: seasonTitles,
     hide_episode_text: $(`#template-id${templateId} input[name="hide_episode_text"]`).val() || null,
     episode_text_format: $(`#template-id${templateId} input[name="episode_text_format"]`).val() || null,
     skip_localized_images: $(`#template-id${templateId} input[name="skip_localized_images"]`).val() || null,

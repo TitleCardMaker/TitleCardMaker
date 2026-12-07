@@ -23,9 +23,9 @@ template_router = APIRouter(
 
 @template_router.get('/all')
 def get_all_templates(
-        order: Literal['id', 'name'] = 'name',
-        db: Session = Depends(get_database),
-    ) -> list[Template]:
+    order: Literal['id', 'name'] = 'name',
+    db: Session = Depends(get_database),
+) -> list[Template]:
     """
     Get all defined Templates.
 
@@ -42,9 +42,9 @@ def get_all_templates(
 
 @template_router.post('/template/new')
 def create_template(
-        new_template: NewTemplate = Body(...),
-        db: Session = Depends(get_database),
-    ) -> Template:
+    new_template: NewTemplate = Body(...),
+    db: Session = Depends(get_database),
+) -> Template:
     """
     Create a new Template. Any referenced font_id must exist.
 
@@ -66,9 +66,9 @@ def create_template(
 
 @template_router.get('/template/{template_id}')
 def get_template_by_id(
-        template_id: int,
-        db: Session = Depends(get_database),
-    ) -> Template:
+    template_id: int,
+    db: Session = Depends(get_database),
+) -> Template:
     """
     Get the Template with the given ID.
 
@@ -80,10 +80,10 @@ def get_template_by_id(
 
 @template_router.patch('/template/{template_id}')
 def update_template_(
-        template_id: int,
-        update_template: UpdateTemplate = Body(...),
-        db: Session = Depends(get_database),
-    ) -> Template:
+    template_id: int,
+    update_template: UpdateTemplate = Body(...),
+    db: Session = Depends(get_database),
+) -> Template:
     """
     Update the Template with the given ID. Only provided fields are
     updated.
@@ -122,9 +122,9 @@ def update_template_(
 
 @template_router.delete('/template/{template_id}')
 def delete_template(
-        template_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    template_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the specified Template.
 
