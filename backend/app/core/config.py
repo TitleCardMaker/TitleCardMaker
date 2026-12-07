@@ -93,7 +93,7 @@ class AppConfig(BaseSettings):
 
         try:
             self._TIMEZONE = get_localzone()
-        except Exception:
+        except Exception:  # noqa: BLE001
             self._TIMEZONE = ZoneInfo('UTC')
 
         return self._TIMEZONE
