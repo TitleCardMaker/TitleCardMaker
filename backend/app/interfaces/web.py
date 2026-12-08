@@ -20,7 +20,12 @@ import urllib3
 from PIL import Image
 from pydantic import BaseModel, ValidationError
 from requests import (
-    JSONDecodeError, ReadTimeout, RequestException, Response, Session, get
+    JSONDecodeError,
+    ReadTimeout,
+    RequestException,
+    Response,
+    Session,
+    get,
 )
 from tenacity import retry, stop_after_attempt, wait_exponential, wait_fixed
 
@@ -177,7 +182,7 @@ class WebInterface:
 
     def get(self,
             url: str,
-            params: dict = {},
+            params: dict | None = None,
             *,
             cache: bool = True,
         ) -> dict | Any:
@@ -197,6 +202,7 @@ class WebInterface:
         """
 
         # If not caching, just query and return
+        params = params or {}
         if not self.__do_cache or not cache:
             return self.__retry_get(url=url, params=params)
 
@@ -350,7 +356,7 @@ class WebSession:
             base_url: str,
             *,
             verify_ssl: bool = True,
-            base_parameters: dict[str, Any] = {},
+            base_parameters: dict[str, Any] | None = None,
             base_headers: dict[str, str] | None = None,
             timeout: int = 15,
         ) -> None:
@@ -372,7 +378,7 @@ class WebSession:
 
         self._base_url = base_url.removesuffix('/')
         self._timeout = timeout
-        self._base_parameters = base_parameters
+        self._base_parameters = base_parameters or {}
         self._base_headers = base_headers or {}
 
 

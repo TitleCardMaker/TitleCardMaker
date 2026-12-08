@@ -257,8 +257,7 @@ def get_font(
 @overload
 def get_series(
         db: Session, series_id: int, *, raise_exc: Literal[True],
-    ) -> Series:
-    ...
+    ) -> Series: ...
 
 @overload
 def get_series(

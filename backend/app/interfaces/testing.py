@@ -1,14 +1,11 @@
 import functools
 from collections.abc import Callable
-from typing import Any, ParamSpec, TypeVar
+from typing import Any
 
 from app.core.config import config
 
-Params = ParamSpec('Params')
-Return = TypeVar('Return')
 
-
-def testing_override(
+def testing_override[Params, Return](
         testing_function: Callable[..., Any],
         /,
     ) -> Callable[[Callable[Params, Return]], Callable[Params, Return]]:

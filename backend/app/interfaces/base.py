@@ -505,12 +505,8 @@ class SyncInterface(ABC):
         raise NotImplementedError('All SyncInterfaces must implement this')
 
 
-_InterfaceID = TypeVar('_InterfaceID', bound=int)
-_Interface = TypeVar('_Interface', bound=Interface)
-
-class InterfaceGroup(
-    Generic[_InterfaceID, _Interface],
-    Mapping[_InterfaceID, _Interface],
+class InterfaceGroup[InterfaceID: int, Interface: Interface](
+    Mapping[InterfaceID, Interface],
 ):
     """
     Class that defines a group of like-classed Interfaces. This class
@@ -529,10 +525,10 @@ class InterfaceGroup(
     """
 
 
-    __slots__ = ('cls', 'interfaces', '_uninitialized')
+    __slots__ = ('_uninitialized', 'cls', 'interfaces')
 
 
-    def __init__(self, cls: type[_Interface]) -> None:
+    def __init__(self, cls: type[Interface]) -> None:
         """
         Initialize this object as a group containing interfaces of
         the given class.
@@ -543,8 +539,8 @@ class InterfaceGroup(
         """
 
         self.cls = cls
-        self.interfaces: dict[_InterfaceID, _Interface] = {}
-        self._uninitialized: dict[_InterfaceID, dict[str, Any]] = {}
+        self.interfaces: dict[InterfaceID, Interface] = {}
+        self._uninitialized: dict[InterfaceID, dict[str, Any]] = {}
 
 
     def __repr__(self) -> str:
@@ -573,7 +569,7 @@ class InterfaceGroup(
         return len(self.interfaces)
 
 
-    def __getitem__(self, interface_id: _InterfaceID) -> _Interface | None:
+    def __getitem__(self, interface_id: InterfaceID) -> Interface | None:
         """
         Get the Interface with the given ID. If the Interface with the
         given ID is defined but not initialized / active, then an
@@ -602,8 +598,8 @@ class InterfaceGroup(
 
 
     def __setitem__(self,
-            interface_id: _InterfaceID,
-            interface: _Interface,
+            interface_id: InterfaceID,
+            interface: Interface,
         ) -> None:
         """
         Store the given Interface at the given ID.
@@ -616,7 +612,7 @@ class InterfaceGroup(
         self.interfaces[interface_id] = interface
 
 
-    def __contains__(self, interface_id: object | _InterfaceID) -> bool:
+    def __contains__(self, interface_id: object | InterfaceID) -> bool:
         """
         Whether the given interface ID has an associated Interface.
         """
@@ -627,7 +623,7 @@ class InterfaceGroup(
         )
 
 
-    def __iter__(self) -> Iterator[tuple[_InterfaceID, _Interface]]:
+    def __iter__(self) -> Iterator[tuple[InterfaceID, Interface]]:
         """
         Iterate through this object. Practically identical to calling
         `dict.items()`.
@@ -636,12 +632,11 @@ class InterfaceGroup(
             Tuple of the interface ID and Interface object.
         """
 
-        for interface_id, interface in self.interfaces.items():
-            yield interface_id, interface
+        yield from self.interfaces.items()
 
 
     @property
-    def first_interface_id(self) -> _InterfaceID | None:
+    def first_interface_id(self) -> InterfaceID | None:
         """The first interface ID with a defined, active Interface."""
 
         for interface_id, interface in self.interfaces.items():
@@ -653,10 +648,10 @@ class InterfaceGroup(
 
     @classmethod
     def from_argument_list(
-            cls: type['InterfaceGroup[int, _Interface]'],
-            interface_cls: type[_Interface],
+            cls: type['InterfaceGroup[int, Interface]'],
+            interface_cls: type[Interface],
             interface_kwargs: Iterable[dict[str, Any]],
-        ) -> 'InterfaceGroup[int, _Interface]':
+        ) -> 'InterfaceGroup[int, Interface]':
         """
         Construct a new `InterfaceGroup` object of the given
         `interface_cls`, each initialized with the given arguments.
@@ -688,9 +683,9 @@ class InterfaceGroup(
 
 
     def initialize_interface(self,
-            interface_id: _InterfaceID,
+            interface_id: InterfaceID,
             interface_kwargs: dict[str, Any],
-        ) -> _Interface:
+        ) -> Interface:
         """
         Construct and initialize the Interface with the given ID.
 
@@ -716,9 +711,9 @@ class InterfaceGroup(
 
 
     def refresh(self,
-            interface_id: _InterfaceID,
+            interface_id: InterfaceID,
             interface_kwargs: dict[str, Any],
-        ) -> _Interface:
+        ) -> Interface:
         """
         Refresh the given interface.
 
@@ -736,7 +731,7 @@ class InterfaceGroup(
         return self.interfaces[interface_id]
 
 
-    def disable(self, interface_id: _InterfaceID, /) -> None:
+    def disable(self, interface_id: InterfaceID, /) -> None:
         """
         Disable (and delete) the Interface with the given ID.
 

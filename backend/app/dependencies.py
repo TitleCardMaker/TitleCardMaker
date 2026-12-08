@@ -1,6 +1,5 @@
 from collections.abc import Iterator
 from datetime import datetime, timedelta
-from typing import TypeVar
 
 from fastapi import HTTPException, Query
 from huey import SqliteHuey
@@ -507,7 +506,7 @@ def require_interface(interface_id: int = Query(...)) -> AnyInterface:
             return _require_interface(interface_group, interface_id, name) # type: ignore
         except HTTPException as exc:
             if exc.status_code != 404:
-                raise exc
+                raise
 
     raise HTTPException(
         status_code=404,

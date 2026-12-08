@@ -77,11 +77,10 @@ def get_effective_template(
 @overload
 def get_effective_templates(
         series: Series,
-        episode: Literal[None] = None,
+        episode: None = None,
         library: Library | None = None,
     ) -> Union[tuple[Template | None, None, None],
-               tuple[None, Template | None, None]]:
-    ...
+               tuple[None, Template | None, None]]: ...
 
 @overload
 def get_effective_templates(
@@ -90,8 +89,7 @@ def get_effective_templates(
         library: Library | None = None,
     ) -> Union[tuple[Template | None, None, None],
                tuple[None, Template | None, None],
-               tuple[None, None, Template | None]]:
-    ...
+               tuple[None, None, Template | None]]: ...
 
 def get_effective_templates(
         series: Series,

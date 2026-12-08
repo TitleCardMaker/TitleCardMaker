@@ -1,13 +1,10 @@
 from collections.abc import Callable
 from time import sleep
-from typing import TypeVar
 
 from sqlalchemy.exc import OperationalError, PendingRollbackError
 from sqlalchemy.orm import Session
 
 from app.logging.logger import log
-
-T = TypeVar('T')
 
 # Fragments of the sqlite3 error messages which indicate a lock conflict
 LOCKED_MESSAGES = (
@@ -44,15 +41,15 @@ def is_database_locked(exc: Exception) -> bool:
     return False
 
 
-def retry_when_locked(
-        operation: Callable[[], T],
-        db: Session,
-        *,
-        description: str = 'Database operation',
-        attempts: int = 5,
-        base_delay: float = 1.0,
-        max_delay: float = 30.0,
-    ) -> T:
+def retry_when_locked[T](
+    operation: Callable[[], T],
+    db: Session,
+    *,
+    description: str = 'Database operation',
+    attempts: int = 5,
+    base_delay: float = 1.0,
+    max_delay: float = 30.0,
+) -> T:
     """
     Execute the given operation, retrying it with exponential backoff if
     the database is locked. The Session is always rolled back after a

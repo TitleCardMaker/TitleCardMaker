@@ -362,7 +362,7 @@ async def import_mediux_yaml(
         full_yaml: KometaYaml,
         series: Series,
         *,
-        library_names: list[str] | Literal['all'] = [],
+        library_names: list[str] | Literal['all'] | None = None,
         import_poster: bool = False,
         import_backdrop: bool = False,
         import_season_posters: bool = False,
@@ -387,6 +387,8 @@ async def import_mediux_yaml(
         textless: Whether to change any affected Episode's card type to
             Textless.
     """
+
+    library_names = library_names or [] # Coerce none to empty list
 
     # Get just the YAML after the TVDb ID
     if not full_yaml.yaml:

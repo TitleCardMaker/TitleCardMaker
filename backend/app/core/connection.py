@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 
+from app.core.auth import encrypt
 from app.db.query import get_connection
 from app.dependencies import (
     get_emby_interfaces,
@@ -9,7 +10,13 @@ from app.dependencies import (
     get_tmdb_interfaces,
     get_tvdb_interfaces,
 )
-from app.core.auth import encrypt
+from app.interfaces.base import InterfaceGroup
+from app.interfaces.v2 import (
+    EmbyInterface,
+    JellyfinInterface,
+    PlexInterface,
+)
+from app.logging.logger import SECRETS, log
 from app.models.connection import Connection
 from app.schemas.base import UNSPECIFIED
 from app.schemas.connection import (
@@ -26,15 +33,7 @@ from app.schemas.connection import (
     UpdateTMDb,
     UpdateTVDb,
 )
-from app.logging.logger import SECRETS, log
-from app.interfaces.base import InterfaceGroup
-from app.interfaces.v2 import (
-    EmbyInterface,
-    JellyfinInterface,
-    PlexInterface,
-)
 from app.settings import settings
-
 
 _MediaServerInterface = (EmbyInterface, JellyfinInterface, PlexInterface)
 type _NewConnection = (
@@ -105,10 +104,10 @@ def initialize_connections(db: Session) -> None:
                         interface_type,
                         interface.get_libraries()
                     )
-                    log.trace((
+                    log.trace(
                         f'Settings.libraries[{connection.id}] = '
                         f'{settings.libraries[connection.id]}'
-                    ))
+                    )
             except Exception:
                 settings.invalid_connections.append(connection.id)
                 log.exception(f'Error initializing {connection}')

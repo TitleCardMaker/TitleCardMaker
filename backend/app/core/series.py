@@ -470,11 +470,12 @@ def update_series_config(
     # Assign Templates if indicated
     changed = False
     if ((template_ids := update_series.template_ids)
-        not in (None, UNSPECIFIED)):
-        if series.template_ids != template_ids:
-            templates = get_all_templates(db, template_ids)
-            series.assign_templates(templates)
-            changed = True
+        not in (None, UNSPECIFIED)
+        and series.template_ids != template_ids
+    ):
+        templates = get_all_templates(db, template_ids)
+        series.assign_templates(templates)
+        changed = True
 
     # Update each attribute of the object
     for attr, value in update_series.model_dump(
