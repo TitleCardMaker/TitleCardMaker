@@ -42,9 +42,9 @@ font_router = APIRouter(
 
 @font_router.get('/all')
 def get_all_fonts(
-        order: Literal['id', 'name'] = 'name',
-        db: Session = Depends(get_database),
-    ) -> list[NamedFont]:
+    order: Literal['id', 'name'] = 'name',
+    db: Session = Depends(get_database),
+) -> list[NamedFont]:
     """Get all defined Fonts."""
 
     return [
@@ -57,9 +57,9 @@ def get_all_fonts(
 
 @font_router.post('/font/new')
 def create_font(
-        new_font: NewNamedFont = Body(...),
-        db: Session = Depends(get_database),
-    ) -> NamedFont:
+    new_font: NewNamedFont = Body(...),
+    db: Session = Depends(get_database),
+) -> NamedFont:
     """
     Create a new Font.
 
@@ -76,10 +76,10 @@ def create_font(
 
 @font_router.put('/font/{font_id}/file')
 async def add_font_file(
-        font_id: int,
-        file: UploadFile,
-        db: Session = Depends(get_database),
-    ) -> NamedFont:
+    font_id: int,
+    file: UploadFile,
+    db: Session = Depends(get_database),
+) -> NamedFont:
     """
     Add a custom font file to the specified Font.
 
@@ -123,9 +123,9 @@ async def add_font_file(
 
 @font_router.delete('/font/{font_id}/file')
 def delete_font_file(
-        font_id: int,
-        db: Session = Depends(get_database),
-    ) -> NamedFont:
+    font_id: int,
+    db: Session = Depends(get_database),
+) -> NamedFont:
     """
     Delete the font file associated with the given Font.
 
@@ -152,10 +152,10 @@ def delete_font_file(
 
 @font_router.patch('/font/{font_id}')
 def update_font(
-        font_id: int,
-        update_font: UpdateNamedFont = Body(...),
-        db: Session = Depends(get_database),
-    ) -> NamedFont:
+    font_id: int,
+    update_font: UpdateNamedFont = Body(...),
+    db: Session = Depends(get_database),
+) -> NamedFont:
     """
     Update the Font with the given ID. Only provided fields are updated.
 
@@ -183,9 +183,9 @@ def update_font(
 
 @font_router.get('/font/{font_id}')
 def get_font_by_id(
-        font_id: int,
-        db: Session = Depends(get_database),
-    ) -> NamedFont:
+    font_id: int,
+    db: Session = Depends(get_database),
+) -> NamedFont:
     """
     Get the Font with the given ID.
 
@@ -197,9 +197,9 @@ def get_font_by_id(
 
 @font_router.delete('/font/{font_id}', status_code=204)
 def delete_font(
-        font_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    font_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the Font with the given ID. This also deletes the font's
     font file if it exists.
@@ -228,9 +228,9 @@ def delete_font(
 
 @font_router.get('/font/{font_id}/analysis')
 def get_suggested_font_replacements(
-        font_id: int,
-        db: Session = Depends(get_database),
-    ) -> FontAnalysis:
+    font_id: int,
+    db: Session = Depends(get_database),
+) -> FontAnalysis:
     """
     Analyze the Font file associated with the Font with the given ID and
     determine a suggested set of character replacements, along with a
@@ -367,11 +367,11 @@ def get_suggested_font_replacements(
 
 @font_router.put('/transfer')
 def transfer_font_references(
-        to_id: int = Query(..., alias='to'),
-        from_id: int = Query(..., alias='from'),
-        delete_from: bool = Query(default=False),
-        db: Session = Depends(get_database),
-    ) -> NamedFont:
+    to_id: int = Query(..., alias='to'),
+    from_id: int = Query(..., alias='from'),
+    delete_from: bool = Query(default=False),
+    db: Session = Depends(get_database),
+) -> NamedFont:
     """
     Transfer all references for the given `from` Font to the given `to`
     Font.

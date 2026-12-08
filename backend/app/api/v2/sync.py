@@ -39,9 +39,9 @@ sync_router = APIRouter(
 
 @sync_router.post('/emby/new', tags=['Emby'])
 def create_new_emby_sync(
-        new_sync: NewEmbySync = Body(...),
-        db: Session = Depends(get_database),
-    ) -> EmbySync:
+    new_sync: NewEmbySync = Body(...),
+    db: Session = Depends(get_database),
+) -> EmbySync:
     """
     Create a new Sync that interfaces with Emby.
 
@@ -53,9 +53,9 @@ def create_new_emby_sync(
 
 @sync_router.post('/jellyfin/new', tags=['Jellyfin'])
 def create_new_jellyfin_sync(
-        new_sync: NewJellyfinSync = Body(...),
-        db: Session = Depends(get_database),
-    ) -> JellyfinSync:
+    new_sync: NewJellyfinSync = Body(...),
+    db: Session = Depends(get_database),
+) -> JellyfinSync:
     """
     Create a new Sync that interfaces with Jellyfin.
 
@@ -67,9 +67,9 @@ def create_new_jellyfin_sync(
 
 @sync_router.post('/plex/new', tags=['Plex'])
 def create_new_plex_sync(
-        new_sync: NewPlexSync = Body(...),
-        db: Session = Depends(get_database),
-    ) -> PlexSync:
+    new_sync: NewPlexSync = Body(...),
+    db: Session = Depends(get_database),
+) -> PlexSync:
     """
     Create a new Sync that interfaces with Plex.
 
@@ -81,9 +81,9 @@ def create_new_plex_sync(
 
 @sync_router.post('/sonarr/new', tags=['Sonarr'])
 def create_new_sonarr_sync(
-        new_sync: NewSonarrSync = Body(...),
-        db: Session = Depends(get_database),
-    ) -> SonarrSync:
+    new_sync: NewSonarrSync = Body(...),
+    db: Session = Depends(get_database),
+) -> SonarrSync:
     """
     Create a new Sync that interfaces with Sonarr.
 
@@ -95,10 +95,10 @@ def create_new_sonarr_sync(
 
 @sync_router.patch('/{sync_id}')
 def edit_sync(
-        sync_id: int,
-        update_sync: UpdateSync = Body(...),
-        db: Session = Depends(get_database),
-    ) -> Sync:
+    sync_id: int,
+    update_sync: UpdateSync = Body(...),
+    db: Session = Depends(get_database),
+) -> Sync:
     """
     Update the Sync with the given ID. Only provided fields are updated.
 
@@ -135,10 +135,10 @@ def edit_sync(
 
 @sync_router.delete('/delete/{sync_id}', status_code=204)
 def delete_sync(
-        sync_id: int,
-        delete_series_: bool = Query(default=False, alias='delete_series'),
-        db: Session = Depends(get_database),
-    ) -> None:
+    sync_id: int,
+    delete_series_: bool = Query(default=False, alias='delete_series'),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the Sync with the given ID.
 
@@ -162,18 +162,14 @@ def delete_sync(
 
 
 @sync_router.get('/all')
-def get_all_syncs(
-        db: Session = Depends(get_database),
-    ) -> list[Sync]:
+def get_all_syncs(db: Session = Depends(get_database)) -> list[Sync]:
     """Get all defined Syncs."""
 
     return [Sync.model_validate(sync) for sync in db.query(SyncModel).all()]
 
 
 @sync_router.get('/emby/all', tags=['Emby'])
-def get_all_emby_syncs(
-        db: Session = Depends(get_database),
-    ) -> list[EmbySync]:
+def get_all_emby_syncs(db: Session = Depends(get_database)) -> list[EmbySync]:
     """Get all defined Syncs that interface with Emby."""
 
     return [
@@ -185,8 +181,8 @@ def get_all_emby_syncs(
 
 @sync_router.get('/jellyfin/all', tags=['Jellyfin'])
 def get_all_jellyfin_syncs(
-        db: Session = Depends(get_database),
-    ) -> list[JellyfinSync]:
+    db: Session = Depends(get_database),
+) -> list[JellyfinSync]:
     """Get all defined Syncs that interface with Jellyfin."""
 
     return [
@@ -198,8 +194,8 @@ def get_all_jellyfin_syncs(
 
 @sync_router.get('/plex/all', tags=['Plex'])
 def get_all_plex_syncs(
-        db: Session = Depends(get_database),
-    ) -> list[PlexSync]:
+    db: Session = Depends(get_database),
+) -> list[PlexSync]:
     """Get all defined Syncs that interface with Plex."""
 
     return [
@@ -211,8 +207,8 @@ def get_all_plex_syncs(
 
 @sync_router.get('/sonarr/all', tags=['Sonarr'])
 def get_all_sonarr_syncs(
-        db: Session = Depends(get_database),
-    ) -> list[SonarrSync]:
+    db: Session = Depends(get_database),
+) -> list[SonarrSync]:
     """Get all defined Syncs that interface with Sonarr."""
 
     return [
@@ -224,9 +220,9 @@ def get_all_sonarr_syncs(
 
 @sync_router.get('/{sync_id}')
 def get_sync_by_id(
-        sync_id: int,
-        db: Session = Depends(get_database),
-    ) -> Sync:
+    sync_id: int,
+    db: Session = Depends(get_database),
+) -> Sync:
     """
     Get the Sync with the given ID.
 
@@ -238,10 +234,10 @@ def get_sync_by_id(
 
 @sync_router.post('/{sync_id}')
 def run_sync_(
-        background_tasks: BackgroundTasks,
-        sync_id: int,
-        db: Session = Depends(get_database),
-    ) -> list[Series]:
+    background_tasks: BackgroundTasks,
+    sync_id: int,
+    db: Session = Depends(get_database),
+) -> list[Series]:
     """
     Run the given Sync by querying the assigned interface, adding any
     new series to the database. Return a list of any new Series.

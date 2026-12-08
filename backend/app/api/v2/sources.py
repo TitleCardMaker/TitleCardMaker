@@ -1,7 +1,7 @@
-from base64 import b64encode, b64decode
 import re
-
 from asyncio import gather as async_gather
+from base64 import b64decode, b64encode
+
 from fastapi import (
     APIRouter,
     BackgroundTasks,
@@ -15,8 +15,19 @@ from fastapi_pagination.ext.sqlalchemy import paginate
 from PIL import Image, ImageOps
 from sqlalchemy.orm import Session
 
-from app.db.query import get_connection, get_episode, get_series
+from app.core.cards import delete_cards
+from app.core.sources import (
+    download_episode_source_images,
+    download_series_logo,
+    get_source_image,
+    process_svg_logo,
+    resolve_all_source_settings,
+    resolve_source_settings,
+    upsert_source_image,
+)
 from app.db.pagination import Page
+from app.db.query import get_connection, get_episode, get_series
+from app.db.users import get_current_user
 from app.dependencies import (
     get_database,
     get_emby_interfaces,
@@ -27,17 +38,6 @@ from app.dependencies import (
     get_tmdb_interfaces,
     get_tvdb_interfaces,
     require_tmdb_interface,
-)
-from app.db.users import get_current_user
-from app.core.cards import delete_cards
-from app.core.sources import (
-    get_source_image,
-    upsert_source_image,
-    download_episode_source_images,
-    download_series_logo,
-    process_svg_logo,
-    resolve_all_source_settings,
-    resolve_source_settings,
 )
 from app.interfaces.base import InterfaceGroup
 from app.interfaces.v2 import (
@@ -54,10 +54,8 @@ from app.models.episode import Episode as EpisodeModel
 from app.models.loaded import Loaded as LoadedModel
 from app.models.series import Series as SeriesModel
 from app.models.source_image import SourceImage as SourceImageModel
-from app.schemas.card import SourceImageSchema, ExternalSourceImage
 from app.schemas.base import Base as BaseSchema
-from app.settings import settings
-
+from app.schemas.card import ExternalSourceImage, SourceImageSchema
 
 source_router = APIRouter(
     prefix='/sources',
@@ -68,11 +66,11 @@ source_router = APIRouter(
 
 @source_router.post('/series/{series_id}')
 def download_series_source_images(
-        background_tasks: BackgroundTasks,
-        series_id: int,
-        # ignore_blacklist: bool = Query(default=False),
-        db: Session = Depends(get_database),
-    ) -> None:
+    background_tasks: BackgroundTasks,
+    series_id: int,
+    # ignore_blacklist: bool = Query(default=False),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Download a Source image for all Episodes in the given Series. This
     uses the most relevant image source indicated by the appropriate
@@ -93,13 +91,13 @@ def download_series_source_images(
 
 @source_router.post('/series/{series_id}/backdrop/tmdb')
 def download_series_backdrop_from_tmdb(
-        series_id: int,
-        # ignore_blacklist: bool = Query(default=False),
-        db: Session = Depends(get_database),
-        tmdb_interfaces: (
-            InterfaceGroup[int, TMDbInterface]
-        ) = Depends(get_tmdb_interfaces),
-    ) -> str:
+    series_id: int,
+    # ignore_blacklist: bool = Query(default=False),
+    db: Session = Depends(get_database),
+    tmdb_interfaces: (
+        InterfaceGroup[int, TMDbInterface]
+    ) = Depends(get_tmdb_interfaces),
+) -> str:
     """
     Download a backdrop (art image) for the given Series from TMDb.
 
@@ -136,12 +134,12 @@ def download_series_backdrop_from_tmdb(
 
 @source_router.post('/series/{series_id}/backdrop/tvdb')
 def download_series_backdrop_from_tvdb(
-        series_id: int,
-        db: Session = Depends(get_database),
-        tvdb_interfaces: (
-            InterfaceGroup[int, TVDbInterface]
-        ) = Depends(get_tvdb_interfaces),
-    ) -> str:
+    series_id: int,
+    db: Session = Depends(get_database),
+    tvdb_interfaces: (
+        InterfaceGroup[int, TVDbInterface]
+    ) = Depends(get_tvdb_interfaces),
+) -> str:
     """
     Download a backdrop (art image) for the given Series from TVDb.
 
@@ -176,9 +174,9 @@ def download_series_backdrop_from_tvdb(
 
 @source_router.post('/series/{series_id}/logo')
 def download_series_logo_(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> str | None:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> str | None:
     """
     Download a logo for the given Series. This uses the most relevant
     image source indicated by the appropriate image source priority
@@ -195,9 +193,9 @@ def download_series_logo_(
 
 @source_router.post('/episode/{episode_id}')
 def download_episode_source_images_(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> list[str | None]:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> list[str | None]:
     """
     Download the Source Images for the given Episode. This uses the most
     relevant image source indicated by the global image source priority.
@@ -214,20 +212,20 @@ def download_episode_source_images_(
 
 @source_router.get('/episode/{episode_id}/browse')
 def get_all_episode_source_images(
-        episode_id: int,
-        db: Session = Depends(get_database),
-        emby_interfaces: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_emby_interfaces),
-        jellyfin_interfaces: (
-            InterfaceGroup[int, JellyfinInterface]
-        ) = Depends(get_jellyfin_interfaces),
-        plex_interfaces: (
-            InterfaceGroup[int, PlexInterface]
-        ) = Depends(get_plex_interfaces),
-        tmdb_interface: TMDbInterface | None =Depends(get_first_tmdb_interface),
-        tvdb_interface: TVDbInterface | None =Depends(get_first_tvdb_interface),
-    ) -> list[ExternalSourceImage]:
+    episode_id: int,
+    db: Session = Depends(get_database),
+    emby_interfaces: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_emby_interfaces),
+    jellyfin_interfaces: (
+        InterfaceGroup[int, JellyfinInterface]
+    ) = Depends(get_jellyfin_interfaces),
+    plex_interfaces: (
+        InterfaceGroup[int, PlexInterface]
+    ) = Depends(get_plex_interfaces),
+    tmdb_interface: TMDbInterface | None =Depends(get_first_tmdb_interface),
+    tvdb_interface: TVDbInterface | None =Depends(get_first_tvdb_interface),
+) -> list[ExternalSourceImage]:
     """
     Get all Source Images on all interfaces for the given Episode.
 
@@ -309,10 +307,10 @@ def get_all_episode_source_images(
 
 @source_router.get('/series/{series_id}/logo/browse')
 def get_all_series_logos_on_tmdb(
-        series_id: int,
-        db: Session = Depends(get_database),
-        tmdb_interface: TMDbInterface = Depends(require_tmdb_interface),
-    ) -> list[ExternalSourceImage]:
+    series_id: int,
+    db: Session = Depends(get_database),
+    tmdb_interface: TMDbInterface = Depends(require_tmdb_interface),
+) -> list[ExternalSourceImage]:
     """
     Get a list of all the logos available for the specified Series on
     TMDb.
@@ -333,10 +331,10 @@ def get_all_series_logos_on_tmdb(
 
 @source_router.get('/series/{series_id}/backdrop/browse')
 def get_all_series_backdrops_on_tmdb(
-        series_id: int,
-        db: Session = Depends(get_database),
-        tmdb_interface: TMDbInterface = Depends(require_tmdb_interface),
-    ) -> list[ExternalSourceImage]:
+    series_id: int,
+    db: Session = Depends(get_database),
+    tmdb_interface: TMDbInterface = Depends(require_tmdb_interface),
+) -> list[ExternalSourceImage]:
     """
     Get a list of all the backdrops available for the specified Series
     on TMDb.
@@ -355,12 +353,15 @@ def get_all_series_backdrops_on_tmdb(
     ]
 
 
-@source_router.get('/series/{series_id}')
+@source_router.get(
+    '/series/{series_id}',
+    response_model=Page[SourceImageSchema]
+)
 def get_existing_series_source_images(
-        series_id: int,
-        db: Session = Depends(get_database),
-        missing_only: bool = Query(default=False), # TODO implement
-    ) -> Page[SourceImageSchema]: # type: ignore
+    series_id: int,
+    db: Session = Depends(get_database),
+    missing_only: bool = Query(default=False), # TODO implement
+):
     """
     Get the SourceImage details for the given Series.
 
@@ -384,10 +385,10 @@ def get_existing_series_source_images(
 
 @source_router.put('/series/{series_id}/upload')
 async def upload_series_source_images(
-        series_id: int,
-        images: list[UploadFile] = [],
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    images: list[UploadFile] = [],
+    db: Session = Depends(get_database),
+) -> None:
     """
     Process any of the given uploaded source images and write them to
     the source directory for the associated Series.
@@ -438,9 +439,9 @@ async def upload_series_source_images(
 
 @source_router.delete('/series/{series_id}')
 def delete_series_source_images(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete all the Source Images for the given Series.
 
@@ -466,9 +467,9 @@ def delete_series_source_images(
 
 @source_router.get('/episode/{episode_id}')
 def get_existing_episode_source_image(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> SourceImageSchema:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> SourceImageSchema:
     """
     Get the Source Image details for the given Episode.
 
@@ -480,9 +481,9 @@ def get_existing_episode_source_image(
 
 @source_router.delete('/episode/{episode_id}')
 def delete_episode_source_images(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the Source Image(s) for the given Episode.
 
@@ -507,15 +508,15 @@ def delete_episode_source_images(
 
 @source_router.put('/episode/{episode_id}/upload')
 async def set_episode_source_image(
-        episode_id: int,
-        url: str | None = Form(default=None),
-        file: UploadFile | None = None,
-        interface_id: int | None = Query(default=None),
-        db: Session = Depends(get_database),
-        plex_interfaces: (
-            InterfaceGroup[int, PlexInterface]
-        ) = Depends(get_plex_interfaces),
-    ) -> SourceImageSchema:
+    episode_id: int,
+    url: str | None = Form(default=None),
+    file: UploadFile | None = None,
+    interface_id: int | None = Query(default=None),
+    db: Session = Depends(get_database),
+    plex_interfaces: (
+        InterfaceGroup[int, PlexInterface]
+    ) = Depends(get_plex_interfaces),
+) -> SourceImageSchema:
     """
     Set the Source Image for the given Episode. If there is an existing
     Title Card associated with this Episode, it is deleted. This always
@@ -611,9 +612,9 @@ async def set_episode_source_image(
 
 @source_router.put('/episode/{episode_id}/mirror')
 def mirror_episode_source_image(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> SourceImageSchema:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> SourceImageSchema:
     """
     Mirror the Source Image for the given Episode. This flips the image
     horizontally. Any associated Card or Loaded asset(s) are deleted.
@@ -651,12 +652,12 @@ def mirror_episode_source_image(
 
 @source_router.put('/series/{series_id}/logo/upload')
 async def set_series_logo(
-        series_id: int,
-        url: str | None = Form(default=None),
-        file: UploadFile | None = None,
-        season_number: int | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    url: str | None = Form(default=None),
+    file: UploadFile | None = None,
+    season_number: int | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Set the logo for the given Series. If there is an existing logo
     associated with this Series, it is deleted.
@@ -720,12 +721,12 @@ async def set_series_logo(
 
 @source_router.put('/series/{series_id}/backdrop/upload')
 async def set_series_backdrop(
-        series_id: int,
-        url: str | None = Form(default=None),
-        file: UploadFile | None = None,
-        season_number: int | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    url: str | None = Form(default=None),
+    file: UploadFile | None = None,
+    season_number: int | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Set the backdrop for the given Series. If there is an existing
     backdrop associated with this Series, it is deleted.
@@ -783,10 +784,10 @@ async def set_series_backdrop(
 
 @source_router.delete('/series/{series_id}/logo')
 def delete_series_logo(
-        series_id: int,
-        season_number: int | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    season_number: int | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the logo for the given Series.
 
@@ -811,10 +812,10 @@ def delete_series_logo(
 
 @source_router.delete('/series/{series_id}/backdrop')
 def delete_series_backdrop(
-        series_id: int,
-        season_number: int | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    season_number: int | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the backdrop for the given Series.
 
@@ -840,10 +841,10 @@ def delete_series_backdrop(
 
 @source_router.put('/episode/{episode_id}/mask')
 async def upload_episode_mask_image(
-        episode_id: int,
-        file: UploadFile,
-        db: Session = Depends(get_database),
-    ) -> None:
+    episode_id: int,
+    file: UploadFile,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Upload the mask image to the given Episode.
 
@@ -879,9 +880,9 @@ async def upload_episode_mask_image(
 
 @source_router.delete('/episode/{episode_id}/mask')
 def delete_episode_mask_image(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the mask image for the given Episode.
 
@@ -909,8 +910,8 @@ class RescanResult(BaseSchema):
 
 @source_router.post('/rescan')
 def rescan_source_images(
-        db: Session = Depends(get_database),
-    ) -> RescanResult:
+    db: Session = Depends(get_database),
+) -> RescanResult:
     """
     Reconcile the SourceImage database records with the actual files on
     disk. Useful after a backup restore, disk migration, or any other

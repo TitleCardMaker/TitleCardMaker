@@ -4,10 +4,9 @@ from requests.exceptions import Timeout
 from sqlalchemy.orm import Session
 
 from app.db.query import get_connection
-from app.dependencies import get_database
 from app.db.users import get_current_user
-from app.logging.logger import log # noqa: F401
-
+from app.dependencies import get_database
+from app.logging.logger import log  # noqa: F401
 
 # Create sub router for all /proxy API requests
 proxy_router = APIRouter(

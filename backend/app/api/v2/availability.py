@@ -100,8 +100,8 @@ def get_latest_available_version() -> str:
 
 @availablility_router.get('/card-types')
 def get_all_available_card_types(
-        show_excluded: bool = Query(default=False),
-    ) -> list[CardTypeDescription]:
+    show_excluded: bool = Query(default=False),
+) -> list[CardTypeDescription]:
     """
     Get a list of all available card types (local and remote).
 
@@ -154,8 +154,8 @@ def get_active_card_types(db: Session = Depends(get_database)) -> list[str]:
 
 @availablility_router.get('/extras')
 def get_all_supported_extras(
-        show_excluded: bool = Query(default=False),
-    ) -> list[Extra]:
+    show_excluded: bool = Query(default=False),
+) -> list[Extra]:
     """
     Get details of all the available Extras for local and remote card
     types.
@@ -224,8 +224,8 @@ def get_available_tmdb_logo_languages() -> list[dict]:
 
 @availablility_router.get('/libraries/emby', tags=['Emby'])
 def get_emby_libraries(
-        emby_interface: EmbyInterface = Depends(require_emby_interface),
-    ) -> list[MediaServerLibrary]:
+    emby_interface: EmbyInterface = Depends(require_emby_interface),
+) -> list[MediaServerLibrary]:
     """Get all available libraries for the given Emby interface."""
 
     return [
@@ -240,8 +240,8 @@ def get_emby_libraries(
 
 @availablility_router.get('/libraries/emby', tags=['Jellyfin'])
 def get_jellyfin_libraries(
-        jellyfin_interface: JellyfinInterface = Depends(require_jellyfin_interface),
-    ) -> list[MediaServerLibrary]:
+    jellyfin_interface: JellyfinInterface = Depends(require_jellyfin_interface),
+) -> list[MediaServerLibrary]:
     """Get all available libraries for the given Jellyfin interface."""
 
     return [
@@ -256,8 +256,8 @@ def get_jellyfin_libraries(
 
 @availablility_router.get('/libraries/plex', tags=['Plex'])
 def get_plex_libraries(
-        plex_interface: PlexInterface = Depends(require_plex_interface),
-    ) -> list[MediaServerLibrary]:
+    plex_interface: PlexInterface = Depends(require_plex_interface),
+) -> list[MediaServerLibrary]:
     """Get all available libraries for the given Plex interface."""
 
     return [
@@ -275,16 +275,16 @@ def get_plex_libraries(
     tags=['Emby', 'Jellyfin', 'Plex']
 )
 def get_server_libraries(
-        emby_interfaces: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_emby_interfaces),
-        jellyfin_interfaces: (
-            InterfaceGroup[int, JellyfinInterface]
-        ) = Depends(get_jellyfin_interfaces),
-        plex_interfaces: (
-            InterfaceGroup[int, PlexInterface]
-        ) = Depends(get_plex_interfaces),
-    ) -> list[MediaServerLibrary]:
+    emby_interfaces: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_emby_interfaces),
+    jellyfin_interfaces: (
+        InterfaceGroup[int, JellyfinInterface]
+    ) = Depends(get_jellyfin_interfaces),
+    plex_interfaces: (
+        InterfaceGroup[int, PlexInterface]
+    ) = Depends(get_plex_interfaces),
+) -> list[MediaServerLibrary]:
     """Get all available libraries for all enabled interfaces."""
 
     libraries = []
@@ -318,8 +318,8 @@ def get_server_libraries(
 
 @availablility_router.get('/usernames/emby', tags=['Emby'])
 def get_emby_usernames(
-        emby_interface: EmbyInterface = Depends(require_emby_interface),
-    ) -> list[str]:
+    emby_interface: EmbyInterface = Depends(require_emby_interface),
+) -> list[str]:
     """Get all the public usernames in Emby."""
 
     return emby_interface.get_usernames()
@@ -327,8 +327,8 @@ def get_emby_usernames(
 
 @availablility_router.get('/usernames/jellyfin', tags=['Jellyfin'])
 def get_jellyfin_usernames(
-        jellyfin_interface: EmbyInterface = Depends(require_jellyfin_interface),
-    ) -> list[str]:
+    jellyfin_interface: EmbyInterface = Depends(require_jellyfin_interface),
+) -> list[str]:
     """Get all the public usernames in Jellyfin."""
 
     return jellyfin_interface.get_usernames()
@@ -336,10 +336,10 @@ def get_jellyfin_usernames(
 
 @availablility_router.get('/tags/sonarr', tags=['Sonarr'])
 def get_sonarr_tags(
-        sonarr_interfaces: InterfaceGroup[int, SonarrInterface] = Depends(
-            get_sonarr_interfaces
-        ),
-    ) -> list[Tag]:
+    sonarr_interfaces: InterfaceGroup[int, SonarrInterface] = Depends(
+        get_sonarr_interfaces
+    ),
+) -> list[Tag]:
     """Get all tags defined in all Sonarr interfaces."""
 
     return [
@@ -355,8 +355,8 @@ def get_sonarr_tags(
 
 @availablility_router.get('/fonts', tags=['Fonts'])
 def get_available_fonts_(
-        db: Session = Depends(get_database),
-    ) -> list[ReturnAvailableFontSchema]:
+    db: Session = Depends(get_database),
+) -> list[ReturnAvailableFontSchema]:
     """Get all the available Font base data."""
 
     return get_available_fonts(db)
@@ -364,8 +364,8 @@ def get_available_fonts_(
 
 @availablility_router.get('/series', tags=['Series'])
 def get_available_series(
-        db: Session = Depends(get_database),
-    ) -> list[ReturnAvailableSeriesSchema]:
+    db: Session = Depends(get_database),
+) -> list[ReturnAvailableSeriesSchema]:
     """Get all the available Series base data."""
 
     return [
@@ -384,8 +384,8 @@ def get_available_series(
 
 @availablility_router.get('/templates', tags=['Templates'])
 def get_available_templates_(
-        db: Session = Depends(get_database),
-    ) -> list[ReturnAvailableTemplateSchema]:
+    db: Session = Depends(get_database),
+) -> list[ReturnAvailableTemplateSchema]:
     """Get the names of all the available Templates."""
 
     return [

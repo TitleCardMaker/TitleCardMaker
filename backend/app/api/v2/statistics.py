@@ -36,8 +36,8 @@ statistics_router = APIRouter(
 
 @statistics_router.get('/system')
 def get_system_statistics(
-        db: Session = Depends(get_database),
-    ) -> list[Statistic]:
+    db: Session = Depends(get_database),
+) -> list[Statistic]:
     """Get all system statistics."""
 
     # Count objects
@@ -117,9 +117,9 @@ def get_system_statistics(
     dependencies=[Depends(get_current_user)],
 )
 def get_series_statistics(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> list[Statistic]:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> list[Statistic]:
     """
     Get the statistics for the given Series.
 
@@ -155,13 +155,13 @@ def get_series_statistics(
     dependencies=[Depends(get_current_user)],
 )
 def get_snapshots(
-        start: datetime | None = Query(
-            default_factory=lambda: datetime.now() - timedelta(days=14)
-        ),
-        end: datetime | None = Query(default=None),
-        slice_: int = Query(alias='slice', default=1, ge=1),
-        db: Session = Depends(get_database),
-    ) -> list[Snapshot]:
+    start: datetime | None = Query(
+        default_factory=lambda: datetime.now() - timedelta(days=14)
+    ),
+    end: datetime | None = Query(default=None),
+    slice_: int = Query(alias='slice', default=1, ge=1),
+    db: Session = Depends(get_database),
+) -> list[Snapshot]:
     """
     Get the database Snapshots from the given number of days in the past.
 
@@ -208,10 +208,10 @@ def get_snapshots(
     dependencies=[Depends(get_current_user)],
 )
 def get_task_durations(
-        after: datetime = Query(default_factory=lambda: datetime.now() - timedelta(days=7)),
-        task_name: str | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> list[Duration]:
+    after: datetime = Query(default_factory=lambda: datetime.now() - timedelta(days=7)),
+    task_name: str | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> list[Duration]:
     """
     Get the Task Durations for the given Series.
 

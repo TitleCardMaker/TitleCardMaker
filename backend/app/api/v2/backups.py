@@ -40,9 +40,9 @@ def perform_backup() -> None:
 
 @backup_router.post('/restore/{folder}')
 async def restore_from_backup(
-        folder: str,
-        bypass: bool = Query(default=False),
-    ) -> None:
+    folder: str,
+    bypass: bool = Query(default=False),
+) -> None:
     """
 
     - bypass: Whether to bypass the "lock" if there are currently any

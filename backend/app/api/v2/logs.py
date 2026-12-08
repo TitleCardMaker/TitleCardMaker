@@ -42,15 +42,15 @@ _LEVEL_NUMBERS: dict[LogLevel, int] = {
 }
 
 
-@log_router.get('/query')
+@log_router.get('/query', response_model=Page[LogEntry])
 def query_logs(
-        level: LogLevel = Query(default='DEBUG'),
-        after: datetime | None = Query(default=None),
-        before: datetime | None = Query(default=None),
-        context_id: str | None = Query(default=None, min_length=1),
-        contains_: str | None = Query(alias='contains', default=None, min_length=1),
-        log_db: Session = Depends(get_log_database),
-    ) -> Page[LogEntry]: # type: ignore
+    level: LogLevel = Query(default='DEBUG'),
+    after: datetime | None = Query(default=None),
+    before: datetime | None = Query(default=None),
+    context_id: str | None = Query(default=None, min_length=1),
+    contains_: str | None = Query(alias='contains', default=None, min_length=1),
+    log_db: Session = Depends(get_log_database),
+):
     """
     Query all log entries for the given criteria.
 
@@ -105,8 +105,8 @@ def query_logs(
 
 @log_router.get('/errors')
 def get_internal_server_errors(
-        log_db: Session = Depends(get_log_database),
-    ) -> list[LogInternalServerError]:
+    log_db: Session = Depends(get_log_database),
+) -> list[LogInternalServerError]:
     """
     Get a list of all internal server errors listed in the log files.
     """
@@ -122,9 +122,9 @@ def get_internal_server_errors(
 
 @log_router.get('/database-zip')
 def get_database_zip(
-        background_tasks: BackgroundTasks,
-        log_db: Session = Depends(get_log_database),
-    ) -> FileResponse:
+    background_tasks: BackgroundTasks,
+    log_db: Session = Depends(get_log_database),
+) -> FileResponse:
     """Get a zip of the log database."""
 
     # Checkpoint and clear the WAL before copying the main database file
@@ -139,9 +139,9 @@ def get_database_zip(
 
 @log_router.delete('/prune')
 def prune_logs(
-        log_db: Session = Depends(get_log_database),
-        delete_before: datetime = Query(...),
-    ) -> None:
+    log_db: Session = Depends(get_log_database),
+    delete_before: datetime = Query(...),
+) -> None:
     """
     Prune old logs from the database.
     

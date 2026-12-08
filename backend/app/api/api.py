@@ -15,7 +15,6 @@ from app.dependencies import get_database
 from app.logging.logger import log
 from app.settings import reset_settings, settings
 
-
 # Create sub router for all API requests
 api_router = APIRouter(prefix='/api')
 api_router.include_router(v2_router)

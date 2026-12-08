@@ -33,7 +33,8 @@ from app.models.card import Card
 from app.models.connection import Connection
 from app.models.episode import Episode
 from app.models.loaded import Loaded
-from app.models.series import Series, Library as SeriesLibrary
+from app.models.series import Library as SeriesLibrary
+from app.models.series import Series
 from app.models.sync import Sync
 from app.models.template import Template
 from app.schemas.connection import (
@@ -50,9 +51,9 @@ from app.schemas.connection import (
     PlexConnection,
     PotentialSonarrLibrary,
     SonarrConnection,
+    TautulliIntegrationStatus,
     TMDbConnection,
     TVDbConnection,
-    TautulliIntegrationStatus,
     UpdateEmby,
     UpdateJellyfin,
     UpdatePlex,
@@ -61,7 +62,6 @@ from app.schemas.connection import (
     UpdateTVDb,
 )
 from app.settings import settings
-
 
 # Create sub router for all /connection API requests
 connection_router = APIRouter(
@@ -73,12 +73,12 @@ connection_router = APIRouter(
 
 @connection_router.post('/emby/new')
 def add_emby_connection(
-        new_connection: NewEmbyConnection = Body(...),
-        db: Session = Depends(get_database),
-        interface_group: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_emby_interfaces),
-    ) -> EmbyConnection:
+    new_connection: NewEmbyConnection = Body(...),
+    db: Session = Depends(get_database),
+    interface_group: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_emby_interfaces),
+) -> EmbyConnection:
     """
     Create a new Connection to Emby; adding it to the Database and
     adding an initialized Interface to the InterFaceGroup.
@@ -91,12 +91,12 @@ def add_emby_connection(
 
 @connection_router.post('/jellyfin/new')
 def add_jellyfin_connection(
-        new_connection: NewJellyfinConnection = Body(...),
-        db: Session = Depends(get_database),
-        interface_group: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_jellyfin_interfaces),
-    ) -> JellyfinConnection:
+    new_connection: NewJellyfinConnection = Body(...),
+    db: Session = Depends(get_database),
+    interface_group: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_jellyfin_interfaces),
+) -> JellyfinConnection:
     """
     Create a new Connection to Jellyfin; adding it to the Database and
     adding an initialized Interface to the InterFaceGroup.
@@ -109,12 +109,12 @@ def add_jellyfin_connection(
 
 @connection_router.post('/plex/new')
 def add_plex_connection(
-        new_connection: NewPlexConnection = Body(...),
-        db: Session = Depends(get_database),
-        interface_group: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_plex_interfaces),
-    ) -> PlexConnection:
+    new_connection: NewPlexConnection = Body(...),
+    db: Session = Depends(get_database),
+    interface_group: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_plex_interfaces),
+) -> PlexConnection:
     """
     Create a new Connection to Sonarr; adding it to the Database and
     adding an initialized Interface to the InterFaceGroup.
@@ -127,12 +127,12 @@ def add_plex_connection(
 
 @connection_router.post('/sonarr/new')
 def add_sonarr_connection(
-        new_connection: NewSonarrConnection = Body(...),
-        db: Session = Depends(get_database),
-        interface_group: (
-            InterfaceGroup[int, SonarrInterface]
-        ) = Depends(get_sonarr_interfaces),
-    ) -> SonarrConnection:
+    new_connection: NewSonarrConnection = Body(...),
+    db: Session = Depends(get_database),
+    interface_group: (
+        InterfaceGroup[int, SonarrInterface]
+    ) = Depends(get_sonarr_interfaces),
+) -> SonarrConnection:
     """
     Create a new Connection to sonarr; adding it to the Database and
     adding an initialized Interface to the InterFaceGroup.
@@ -145,12 +145,12 @@ def add_sonarr_connection(
 
 @connection_router.post('/tmdb/new')
 def add_tmdb_connection(
-        new_connection: NewTMDbConnection = Body(...),
-        db: Session = Depends(get_database),
-        interface_group: (
-            InterfaceGroup[int, TMDbInterface]
-        ) = Depends(get_tmdb_interfaces),
-    ) -> TMDbConnection:
+    new_connection: NewTMDbConnection = Body(...),
+    db: Session = Depends(get_database),
+    interface_group: (
+        InterfaceGroup[int, TMDbInterface]
+    ) = Depends(get_tmdb_interfaces),
+) -> TMDbConnection:
     """
     Create a new Connection to TMDb; adding it to the Database and
     adding an initialized Interface to the InterfaceGroup.
@@ -163,12 +163,12 @@ def add_tmdb_connection(
 
 @connection_router.post('/tvdb/new')
 def add_tvdb_connection(
-        new_connection: NewTVDbConnection = Body(...),
-        db: Session = Depends(get_database),
-        interface_group: (
-            InterfaceGroup[int, TVDbInterface]
-        ) = Depends(get_tvdb_interfaces),
-    ) -> TVDbConnection:
+    new_connection: NewTVDbConnection = Body(...),
+    db: Session = Depends(get_database),
+    interface_group: (
+        InterfaceGroup[int, TVDbInterface]
+    ) = Depends(get_tvdb_interfaces),
+) -> TVDbConnection:
     """
     Create a new Connection to TVDb; adding it to the Database and
     adding an initialized Interface to the InterfaceGroup.
@@ -181,29 +181,29 @@ def add_tvdb_connection(
 
 @connection_router.put('/{connection_type}/{interface_id}/{status}')
 def enable_or_disable_connection_by_id(
-        connection_type: Literal['emby', 'jellyfin', 'plex', 'sonarr', 'tmdb'],
-        interface_id: int,
-        status: Literal['enable', 'disable'],
-        db: Session = Depends(get_database),
-        emby_interfaces: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_emby_interfaces),
-        jellyfin_interfaces: (
-            InterfaceGroup[int, JellyfinInterface]
-        ) = Depends(get_jellyfin_interfaces),
-        plex_interfaces: (
-            InterfaceGroup[int, PlexInterface]
-        ) = Depends(get_plex_interfaces),
-        sonarr_interfaces: (
-            InterfaceGroup[int, SonarrInterface]
-        ) = Depends(get_sonarr_interfaces),
-        tmdb_interfaces: (
-            InterfaceGroup[int, TMDbInterface]
-        ) = Depends(get_tmdb_interfaces),
-        tvdb_interfaces: (
-            InterfaceGroup[int, TVDbInterface]
-        ) = Depends(get_tvdb_interfaces),
-    ) -> AnyConnection:
+    connection_type: Literal['emby', 'jellyfin', 'plex', 'sonarr', 'tmdb'],
+    interface_id: int,
+    status: Literal['enable', 'disable'],
+    db: Session = Depends(get_database),
+    emby_interfaces: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_emby_interfaces),
+    jellyfin_interfaces: (
+        InterfaceGroup[int, JellyfinInterface]
+    ) = Depends(get_jellyfin_interfaces),
+    plex_interfaces: (
+        InterfaceGroup[int, PlexInterface]
+    ) = Depends(get_plex_interfaces),
+    sonarr_interfaces: (
+        InterfaceGroup[int, SonarrInterface]
+    ) = Depends(get_sonarr_interfaces),
+    tmdb_interfaces: (
+        InterfaceGroup[int, TMDbInterface]
+    ) = Depends(get_tmdb_interfaces),
+    tvdb_interfaces: (
+        InterfaceGroup[int, TVDbInterface]
+    ) = Depends(get_tvdb_interfaces),
+) -> AnyConnection:
     """
     Set the enabled/disabled status of the given connection.
 
@@ -237,8 +237,8 @@ def enable_or_disable_connection_by_id(
 
 @connection_router.get('/all')
 def get_all_connection_details(
-        db: Session = Depends(get_database),
-    ) -> list[AnyConnection]:
+    db: Session = Depends(get_database),
+) -> list[AnyConnection]:
     """Get details for all defined Connections (of all types)."""
 
     return db.query(Connection).all() # type: ignore
@@ -246,8 +246,8 @@ def get_all_connection_details(
 
 @connection_router.get('/emby/all')
 def get_all_emby_connection_details(
-        db: Session = Depends(get_database),
-    ) -> list[EmbyConnection]:
+    db: Session = Depends(get_database),
+) -> list[EmbyConnection]:
     """Get details for all defined Emby Connections."""
 
     return [
@@ -259,9 +259,9 @@ def get_all_emby_connection_details(
 
 @connection_router.get('/emby/{interface_id}')
 def get_emby_connection_details_by_id(
-        interface_id: int,
-        db: Session = Depends(get_database),
-    ) -> EmbyConnection:
+    interface_id: int,
+    db: Session = Depends(get_database),
+) -> EmbyConnection:
     """
     Get the details for the Emby connection with the given ID.
 
@@ -273,8 +273,8 @@ def get_emby_connection_details_by_id(
 
 @connection_router.get('/jellyfin/all')
 def get_all_jellyfin_connection_details(
-        db: Session = Depends(get_database),
-    ) -> list[JellyfinConnection]:
+    db: Session = Depends(get_database),
+) -> list[JellyfinConnection]:
     """Get details for all defined Jellyfin Connections."""
 
     return db.query(Connection)\
@@ -284,9 +284,9 @@ def get_all_jellyfin_connection_details(
 
 @connection_router.get('/jellyfin/{interface_id}')
 def get_jellyfin_connection_details_by_id(
-        interface_id: int,
-        db: Session = Depends(get_database),
-    ) -> JellyfinConnection:
+    interface_id: int,
+    db: Session = Depends(get_database),
+) -> JellyfinConnection:
     """
     Get the details for the Emby connection with the given ID.
 
@@ -298,8 +298,8 @@ def get_jellyfin_connection_details_by_id(
 
 @connection_router.get('/plex/all')
 def get_all_plex_connection_details(
-        db: Session = Depends(get_database),
-    ) -> list[PlexConnection]:
+    db: Session = Depends(get_database),
+) -> list[PlexConnection]:
     """Get details for all defined Plex Connections."""
 
     return db.query(Connection)\
@@ -309,9 +309,9 @@ def get_all_plex_connection_details(
 
 @connection_router.get('/plex/{interface_id}')
 def get_plex_connection_details_by_id(
-        interface_id: int,
-        db: Session = Depends(get_database),
-    ) -> PlexConnection:
+    interface_id: int,
+    db: Session = Depends(get_database),
+) -> PlexConnection:
     """
     Get the details for the Plex connection with the given ID.
 
@@ -323,8 +323,8 @@ def get_plex_connection_details_by_id(
 
 @connection_router.get('/sonarr/all')
 def get_all_sonarr_connection_details(
-        db: Session = Depends(get_database),
-    ) -> list[SonarrConnection]:
+    db: Session = Depends(get_database),
+) -> list[SonarrConnection]:
     """Get details for all defined Sonarr Connections."""
 
     return db.query(Connection)\
@@ -334,9 +334,9 @@ def get_all_sonarr_connection_details(
 
 @connection_router.get('/sonarr/{interface_id}')
 def get_sonarr_connection_details_by_id(
-        interface_id: int,
-        db: Session = Depends(get_database),
-    ) -> SonarrConnection:
+    interface_id: int,
+    db: Session = Depends(get_database),
+) -> SonarrConnection:
     """
     Get the details for the Sonarr connection with the given ID.
 
@@ -348,8 +348,8 @@ def get_sonarr_connection_details_by_id(
 
 @connection_router.get('/tmdb/all')
 def get_all_tmdb_connection_details(
-        db: Session = Depends(get_database),
-    ) -> list[TMDbConnection]:
+    db: Session = Depends(get_database),
+) -> list[TMDbConnection]:
     """Get details for all defined TMDb Connections."""
 
     return db.query(Connection)\
@@ -359,9 +359,9 @@ def get_all_tmdb_connection_details(
 
 @connection_router.get('/tmdb/{interface_id}')
 def get_tmdb_connection_details_by_id(
-        interface_id: int,
-        db: Session = Depends(get_database),
-    ) -> TMDbConnection:
+    interface_id: int,
+    db: Session = Depends(get_database),
+) -> TMDbConnection:
     """
     Get the details for the TMDb connection with the given ID.
 
@@ -373,8 +373,8 @@ def get_tmdb_connection_details_by_id(
 
 @connection_router.get('/tvdb/all')
 def get_all_tvdb_connection_details(
-        db: Session = Depends(get_database),
-    ) -> list[TVDbConnection]:
+    db: Session = Depends(get_database),
+) -> list[TVDbConnection]:
     """
     Get details for all defined TVDb Connections.
     """
@@ -386,9 +386,9 @@ def get_all_tvdb_connection_details(
 
 @connection_router.get('/tvdb/{interface_id}')
 def get_tvdb_connection_details_by_id(
-        interface_id: int,
-        db: Session = Depends(get_database),
-    ) -> TVDbConnection:
+    interface_id: int,
+    db: Session = Depends(get_database),
+) -> TVDbConnection:
     """
     Get the details for the TVDb connection with the given ID.
 
@@ -400,13 +400,13 @@ def get_tvdb_connection_details_by_id(
 
 @connection_router.patch('/emby/{interface_id}')
 def update_emby_connection(
-        interface_id: int,
-        update_object: UpdateEmby = Body(...),
-        db: Session = Depends(get_database),
-        emby_interfaces: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_emby_interfaces),
-    ) -> EmbyConnection:
+    interface_id: int,
+    update_object: UpdateEmby = Body(...),
+    db: Session = Depends(get_database),
+    emby_interfaces: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_emby_interfaces),
+) -> EmbyConnection:
     """
     Update the Connection details for the given Emby interface.
 
@@ -421,13 +421,13 @@ def update_emby_connection(
 
 @connection_router.patch('/jellyfin/{interface_id}')
 def update_jellyfin_connection(
-        interface_id: int,
-        update_object: UpdateJellyfin = Body(...),
-        db: Session = Depends(get_database),
-        jellyfin_interfaces: InterfaceGroup[
-            int, JellyfinInterface
-        ] = Depends(get_jellyfin_interfaces),
-    ) -> JellyfinConnection:
+    interface_id: int,
+    update_object: UpdateJellyfin = Body(...),
+    db: Session = Depends(get_database),
+    jellyfin_interfaces: InterfaceGroup[
+        int, JellyfinInterface
+    ] = Depends(get_jellyfin_interfaces),
+) -> JellyfinConnection:
     """
     Update the Connection details for the given Jellyfin interface.
 
@@ -442,13 +442,13 @@ def update_jellyfin_connection(
 
 @connection_router.patch('/plex/{interface_id}')
 def update_plex_connection(
-        interface_id: int,
-        update_object: UpdatePlex = Body(...),
-        db: Session = Depends(get_database),
-        plex_interfaces: (
-            InterfaceGroup[int, PlexInterface]
-        ) = Depends(get_plex_interfaces),
-    ) -> PlexConnection:
+    interface_id: int,
+    update_object: UpdatePlex = Body(...),
+    db: Session = Depends(get_database),
+    plex_interfaces: (
+        InterfaceGroup[int, PlexInterface]
+    ) = Depends(get_plex_interfaces),
+) -> PlexConnection:
     """
     Update the Connection details for the given Plex interface.
 
@@ -463,13 +463,13 @@ def update_plex_connection(
 
 @connection_router.patch('/sonarr/{interface_id}')
 def update_sonarr_connection(
-        interface_id: int,
-        update_object: UpdateSonarr = Body(...),
-        db: Session = Depends(get_database),
-        sonarr_interfaces: (
-            InterfaceGroup[int, SonarrInterface]
-        ) = Depends(get_sonarr_interfaces),
-    ) -> SonarrConnection:
+    interface_id: int,
+    update_object: UpdateSonarr = Body(...),
+    db: Session = Depends(get_database),
+    sonarr_interfaces: (
+        InterfaceGroup[int, SonarrInterface]
+    ) = Depends(get_sonarr_interfaces),
+) -> SonarrConnection:
     """
     Update the Connection details for the given Sonarr connection.
 
@@ -484,13 +484,13 @@ def update_sonarr_connection(
 
 @connection_router.patch('/tmdb/{interface_id}')
 def update_tmdb_connection(
-        interface_id: int,
-        update_object: UpdateTMDb = Body(...),
-        db: Session = Depends(get_database),
-        tmdb_interfaces: (
-            InterfaceGroup[int, TMDbInterface]
-        ) = Depends(get_tmdb_interfaces),
-    ) -> TMDbConnection:
+    interface_id: int,
+    update_object: UpdateTMDb = Body(...),
+    db: Session = Depends(get_database),
+    tmdb_interfaces: (
+        InterfaceGroup[int, TMDbInterface]
+    ) = Depends(get_tmdb_interfaces),
+) -> TMDbConnection:
     """
     Update the Connection details for the given TMDb connection.
 
@@ -505,13 +505,13 @@ def update_tmdb_connection(
 
 @connection_router.patch('/tvdb/{interface_id}')
 def update_tvdb_connection(
-        interface_id: int,
-        update_object: UpdateTVDb = Body(...),
-        db: Session = Depends(get_database),
-        tvdb_interfaces: (
-            InterfaceGroup[int, TVDbInterface]
-        ) = Depends(get_tvdb_interfaces),
-    ) -> TVDbConnection:
+    interface_id: int,
+    update_object: UpdateTVDb = Body(...),
+    db: Session = Depends(get_database),
+    tvdb_interfaces: (
+        InterfaceGroup[int, TVDbInterface]
+    ) = Depends(get_tvdb_interfaces),
+) -> TVDbConnection:
     """
     Update the Connection details for the given TVDb connection.
 
@@ -526,28 +526,28 @@ def update_tvdb_connection(
 
 @connection_router.delete('/{interface_id}')
 def delete_connection(
-        interface_id: int,
-        delete_title_cards: bool = Query(default=False),
-        db: Session = Depends(get_database),
-        emby_interfaces: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_emby_interfaces),
-        jellyfin_interfaces: (
-            InterfaceGroup[int, JellyfinInterface]
-        ) = Depends(get_jellyfin_interfaces),
-        plex_interfaces: (
-            InterfaceGroup[int, PlexInterface]
-        ) = Depends(get_plex_interfaces),
-        sonarr_interfaces: (
-            InterfaceGroup[int, SonarrInterface]
-        ) = Depends(get_sonarr_interfaces),
-        tmdb_interfaces: (
-            InterfaceGroup[int, TMDbInterface]
-        ) = Depends(get_tmdb_interfaces),
-        tvdb_interfaces: (
-            InterfaceGroup[int, TVDbInterface]
-        ) = Depends(get_tvdb_interfaces),
-    ) -> None:
+    interface_id: int,
+    delete_title_cards: bool = Query(default=False),
+    db: Session = Depends(get_database),
+    emby_interfaces: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_emby_interfaces),
+    jellyfin_interfaces: (
+        InterfaceGroup[int, JellyfinInterface]
+    ) = Depends(get_jellyfin_interfaces),
+    plex_interfaces: (
+        InterfaceGroup[int, PlexInterface]
+    ) = Depends(get_plex_interfaces),
+    sonarr_interfaces: (
+        InterfaceGroup[int, SonarrInterface]
+    ) = Depends(get_sonarr_interfaces),
+    tmdb_interfaces: (
+        InterfaceGroup[int, TMDbInterface]
+    ) = Depends(get_tmdb_interfaces),
+    tvdb_interfaces: (
+        InterfaceGroup[int, TVDbInterface]
+    ) = Depends(get_tvdb_interfaces),
+) -> None:
     """
     Delete the Connection with the given ID. This also disables and
     removes the Interface from the relevant InterfaceGroup, deletes any
@@ -676,11 +676,11 @@ def delete_connection(
 
 @connection_router.get('/sonarr/{interface_id}/libraries', tags=['Sonarr'])
 def get_potential_sonarr_libraries(
-        interface_id: int,
-        sonarr_interfaces: (
-            InterfaceGroup[int, SonarrInterface]
-        ) = Depends(get_sonarr_interfaces),
-    ) -> list[PotentialSonarrLibrary]:
+    interface_id: int,
+    sonarr_interfaces: (
+        InterfaceGroup[int, SonarrInterface]
+    ) = Depends(get_sonarr_interfaces),
+) -> list[PotentialSonarrLibrary]:
     """Get the potential library names and paths from Sonarr."""
 
     if not (sonarr_interface := sonarr_interfaces[interface_id]):
@@ -703,9 +703,9 @@ def get_potential_sonarr_libraries(
 
 @connection_router.post('/tautulli/check', tags=['Tautulli'])
 def check_tautulli_integration(
-        tautulli_connection: NewTautulliConnection = Body(...),
-        plex_interface_id: int = Query(...),
-    ) -> TautulliIntegrationStatus:
+    tautulli_connection: NewTautulliConnection = Body(...),
+    plex_interface_id: int = Query(...),
+) -> TautulliIntegrationStatus:
     """
     Check whether Tautulli is integrated with TCM.
 
@@ -731,9 +731,9 @@ def check_tautulli_integration(
 
 @connection_router.post('/tautulli/integrate', tags=['Tautulli'])
 def add_tautulli_integration(
-        tautulli_connection: NewTautulliConnection = Body(...),
-        plex_interface_id: int = Query(...),
-    ) -> None:
+    tautulli_connection: NewTautulliConnection = Body(...),
+    plex_interface_id: int = Query(...),
+) -> None:
     """
     Integrate Tautulli with TitleCardMaker by creating a Notification
     Agent that triggers the /cards/key API route to quickly create
@@ -769,17 +769,17 @@ def get_interface_libraries(interface_id: int) -> list[str]:
 
 @connection_router.post('/{interface_id}/libraries')
 def refresh_interface_libraries(
-        interface_id: int,
-        emby_interfaces: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_emby_interfaces),
-        jellyfin_interfaces: (
-            InterfaceGroup[int, JellyfinInterface]
-        ) = Depends(get_jellyfin_interfaces),
-        plex_interfaces: (
-            InterfaceGroup[int, PlexInterface]
-        ) = Depends(get_plex_interfaces),
-    ) -> list[str]:
+    interface_id: int,
+    emby_interfaces: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_emby_interfaces),
+    jellyfin_interfaces: (
+        InterfaceGroup[int, JellyfinInterface]
+    ) = Depends(get_jellyfin_interfaces),
+    plex_interfaces: (
+        InterfaceGroup[int, PlexInterface]
+    ) = Depends(get_plex_interfaces),
+) -> list[str]:
     """
     Refresh the library list for the given Connection.
 
@@ -817,12 +817,12 @@ def refresh_interface_libraries(
 
 @connection_router.delete('/{interface_id}/libraries')
 def delete_interface_libraries(
-        interface_id: int,
-        backup: bool = Query(default=True),
-        unlinked: bool = Query(default=False),
-        library_name: str | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> int:
+    interface_id: int,
+    backup: bool = Query(default=True),
+    unlinked: bool = Query(default=False),
+    library_name: str | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> int:
     """
     Delete any libraries associated with the given Connection which are
     either not a part of the most recently-queried library list or are

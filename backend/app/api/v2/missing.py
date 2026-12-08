@@ -32,10 +32,8 @@ missing_router = APIRouter(
 )
 
 
-@missing_router.get('/cards')
-def get_missing_cards(
-        db: Session = Depends(get_database),
-    ) -> Page[ReducedEpisodeData]: # type: ignore
+@missing_router.get('/cards', response_model=Page[ReducedEpisodeData])
+def get_missing_cards(db: Session = Depends(get_database)):
     """Get all Episodes that do not have any associated Cards."""
 
     return paginate(
@@ -61,10 +59,8 @@ def get_missing_cards(
     )
 
 
-@missing_router.get('/sources')
-def get_missing_sources(
-        db: Session = Depends(get_database),
-    ) -> Page[ReducedEpisodeData]: # type: ignore
+@missing_router.get('/sources', response_model=Page[ReducedEpisodeData])
+def get_missing_sources(db: Session = Depends(get_database)):
     """
     Get all Episodes that do not have an associated Source Image record.
     This only reflects unique-style episodes; art-style episodes that
@@ -96,10 +92,11 @@ def get_missing_sources(
     )
 
 
-@missing_router.get('/cards-without-loaded')
-def get_cards_without_loaded(
-        db: Session = Depends(get_database),
-    ) -> Page[ReturnUnloadedCardSchema]:
+@missing_router.get(
+    '/cards-without-loaded',
+    response_model=Page[ReturnUnloadedCardSchema]
+)
+def get_cards_without_loaded(db: Session = Depends(get_database)) -> :
     """Get all Cards that do not have an associated Loaded record."""
 
     return paginate(
@@ -131,8 +128,8 @@ def get_cards_without_loaded(
 
 @missing_router.get('/logos')
 def get_missing_logos(
-        db: Session = Depends(get_database),
-    ) -> list[Series]:
+    db: Session = Depends(get_database),
+) -> list[Series]:
     """Get all Series which do not have an associated logo."""
 
     # Get all source subfolders
@@ -159,11 +156,11 @@ def get_missing_logos(
     ]
 
 
-@missing_router.get('/series')
+@missing_router.get('/series', response_model=Page[SearchResult])
 def get_missing_series(
-        db: Session = Depends(get_database),
-        interface: AnyInterface = Depends(require_interface),
-    ) -> Page[SearchResult]: # type: ignore
+    db: Session = Depends(get_database),
+    interface: AnyInterface = Depends(require_interface),
+):
     """Get a list of Series which are not added to the Database."""
 
     if not isinstance(

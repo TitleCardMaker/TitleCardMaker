@@ -140,7 +140,7 @@ def perform_database_migrations() -> None:
                 # Perform database migrations
                 try:
                     command.upgrade(alembic_config, 'head')
-                except Exception:
+                except Exception:  # noqa: BLE001
                     output = StringIO()
                     console = Console(file=output)
                     console.print(Traceback(

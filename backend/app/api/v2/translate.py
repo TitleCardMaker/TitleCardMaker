@@ -17,10 +17,10 @@ translation_router = APIRouter(
 
 @translation_router.get('/series/{series_id}/season-titles')
 def get_series_season_titles(
-        series_id: int,
-        tvdb_interface: TVDbInterface = Depends(require_tvdb_interface),
-        db: Session = Depends(get_database),
-    ) -> dict[str, dict[int, str]]:
+    series_id: int,
+    tvdb_interface: TVDbInterface = Depends(require_tvdb_interface),
+    db: Session = Depends(get_database),
+) -> dict[str, dict[int, str]]:
     """
     Query possible season titles from TVDb for the given Series.
 
@@ -35,10 +35,10 @@ def get_series_season_titles(
 
 @translation_router.post('/series/{series_id}')
 def add_series_translations(
-        background_tasks: BackgroundTasks,
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    background_tasks: BackgroundTasks,
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Get all translations for all Episodes of the given Series.
 
@@ -51,9 +51,9 @@ def add_series_translations(
 
 @translation_router.post('/episode/{episode_id}')
 def add_episode_translations(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> Episode:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> Episode:
     """
     Get all translations for the given Episode.
 

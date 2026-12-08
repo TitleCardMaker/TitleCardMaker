@@ -55,9 +55,9 @@ def set_the_scheduler_type(mode: Literal['advanced', 'basic']) -> None:
 
 @scheduler_router.get('/scheduled')
 def get_scheduled_tasks(
-        show_internal: bool = Query(default=False),
-        db: Session = Depends(get_database),
-    ) -> list[TaskDetails]:
+    show_internal: bool = Query(default=False),
+    db: Session = Depends(get_database),
+) -> list[TaskDetails]:
     """
     Get scheduling details for all defined Tasks.
 
@@ -76,9 +76,9 @@ def get_scheduled_tasks(
 
 @scheduler_router.get('/task/{task_id}')
 def get_scheduled_task(
-        task_id: TaskID,
-        db: Session = Depends(get_database),
-    ) -> TaskDetails:
+    task_id: TaskID,
+    db: Session = Depends(get_database),
+) -> TaskDetails:
     """
     Get the schedule details for the indicated Task.
 
@@ -96,10 +96,10 @@ def get_scheduled_task(
 
 @scheduler_router.patch('/task/{task_id}')
 def reschedule_task(
-        task_id: TaskID,
-        update_crontab: str = Query(...),
-        db: Session = Depends(get_database),
-    ) -> TaskDetails:
+    task_id: TaskID,
+    update_crontab: str = Query(...),
+    db: Session = Depends(get_database),
+) -> TaskDetails:
     """
     Reschedule the given Task with a new interval.
 
@@ -133,9 +133,9 @@ def reschedule_task(
 
 @scheduler_router.put('/task/{task_id}')
 def run_task(
-        task_id: TaskID,
-        db: Session = Depends(get_database),
-    ) -> TaskDetails:
+    task_id: TaskID,
+    db: Session = Depends(get_database),
+) -> TaskDetails:
     """
     Run the given Task immediately. This __does not__ reschedule or
     modify the Task's next scheduled run.

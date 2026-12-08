@@ -24,8 +24,8 @@ auth_router = APIRouter(
 
 @auth_router.post('/enable', dependencies=[Depends(get_current_user)])
 def enable_authentication(
-        db: Session = Depends(get_database),
-    ) -> ReturnUserSchema:
+    db: Session = Depends(get_database),
+) -> ReturnUserSchema:
     """
     Enable Authentication on this server. If there are no existing Users
     when enabled then a temporary User is created.
@@ -59,9 +59,9 @@ def enable_authentication(
 
 @auth_router.post('/disable', dependencies=[Depends(get_current_user)])
 def disable_authentication(
-        revoke_access: bool = Query(default=False),
-        db: Session = Depends(get_database),
-    ) -> None:
+    revoke_access: bool = Query(default=False),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Disable the Authentication requirement on this server.
 
@@ -82,9 +82,9 @@ def disable_authentication(
 
 @auth_router.post('/new-user', dependencies=[Depends(get_current_user)])
 def add_new_user(
-        db: Session = Depends(get_database),
-        new_user: CreateUserSchema = Body(...),
-    ) -> ReturnUserSchema:
+    db: Session = Depends(get_database),
+    new_user: CreateUserSchema = Body(...),
+) -> ReturnUserSchema:
     """
     Add a new User - must be called by an already authenticated User.
 
@@ -117,9 +117,9 @@ def add_new_user(
 
 @auth_router.delete('/user', dependencies=[Depends(get_current_user)])
 def delete_user(
-        username: str = Query(...),
-        db: Session = Depends(get_database),
-    ) -> None:
+    username: str = Query(...),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the User with the given Username. If there are no remaining
     Users, authentication is globally disabled to prevent accidental
@@ -157,8 +157,8 @@ def get_all_usernames(db: Session = Depends(get_database)) -> list[str]:
 
 @auth_router.get('/active')
 def get_active_username(
-        user: UserModel | None = Depends(get_current_user),
-    ) -> str | None:
+    user: UserModel | None = Depends(get_current_user),
+) -> str | None:
     """Get the username of the active User."""
 
     return None if user is None else user.username
@@ -166,10 +166,10 @@ def get_active_username(
 
 @auth_router.post('/edit')
 def update_user_credentials(
-        update_user: UpdateUser = Body(...),
-        db: Session = Depends(get_database),
-        user: UserModel | None = Depends(get_current_user),
-    ) -> ReturnUserSchema:
+    update_user: UpdateUser = Body(...),
+    db: Session = Depends(get_database),
+    user: UserModel | None = Depends(get_current_user),
+) -> ReturnUserSchema:
     """
     Update the credentials of the current User.
     - update_user: New credentials to utilize for this User.
@@ -212,9 +212,9 @@ def update_user_credentials(
 
 @auth_router.post('/authenticate')
 def login_for_access_token(
-        db: Session = Depends(get_database),
-        form_data: OAuth2PasswordRequestForm = Depends(),
-    ) -> ReturnTokenSchema:
+    db: Session = Depends(get_database),
+    form_data: OAuth2PasswordRequestForm = Depends(),
+) -> ReturnTokenSchema:
     """
     Authenticate the given User and return an appropriate access token.
 
@@ -248,9 +248,7 @@ def login_for_access_token(
 
 
 @auth_router.post('/reset')
-def reset_all_authentication(
-        db: Session = Depends(get_database),
-    ) -> None:
+def reset_all_authentication(db: Session = Depends(get_database)) -> None:
     """
     Reset all authentication of the current server. This requires the
     appropriate environment variable to be set in order to function.

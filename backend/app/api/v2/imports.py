@@ -35,13 +35,13 @@ import_router = APIRouter(
     tags=['Title Cards', 'Series']
 )
 async def import_card_files_for_series(
-        series_id: int,
-        cards: list[UploadFile] = [],
-        force_reload: bool = Query(default=True),
-        textless: bool = Query(default=True),
-        library_name: str | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    cards: list[UploadFile],
+    force_reload: bool = Query(default=True),
+    textless: bool = Query(default=True),
+    library_name: str | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Import any existing Title Cards for the given Series. This finds
     card files by filename, and makes the assumption that each file
@@ -73,16 +73,16 @@ async def import_card_files_for_series(
 
 @import_router.post('/series/{series_id}/cards/mediux')
 async def import_mediux_yaml_for_series(
-        series_id: int,
-        yaml_str: str = Body(..., alias='yaml'),
-        import_poster: bool = Query(default=False),
-        import_backdrop: bool = Query(default=False),
-        import_season_posters: bool = Query(default=True),
-        force_reload: bool = Query(default=True),
-        textless: bool = Query(default=True),
-        library_names: list[str] = Query(default=[]),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    yaml_str: str = Body(..., alias='yaml'),
+    import_poster: bool = Query(default=False),
+    import_backdrop: bool = Query(default=False),
+    import_season_posters: bool = Query(default=True),
+    force_reload: bool = Query(default=True),
+    textless: bool = Query(default=True),
+    library_names: list[str] = Query(default=[]),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Import Cards, posters, and backgrounds from the given Kometa YAML
     for the given Series.
@@ -128,10 +128,10 @@ async def import_mediux_yaml_for_series(
     tags=['Title Cards', 'Series']
 )
 def import_card_directory_for_series(
-        series_id: int,
-        card_directory: ImportCardDirectory = Body(...),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    card_directory: ImportCardDirectory = Body(...),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Import any existing Title Cards for the given Series. This finds
     card files by filename, and makes the assumption that each file
@@ -152,9 +152,9 @@ def import_card_directory_for_series(
 
 @import_router.post('/series/cards', tags=['Title Cards', 'Series'])
 def import_cards_for_multiple_series(
-        card_import: MultiCardImport = Body(...),
-        db: Session = Depends(get_database),
-    ) -> None:
+    card_import: MultiCardImport = Body(...),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Import any existing Title Cards for all the given Series. This finds
     card files by filename, and makes the assumption that each file
@@ -176,14 +176,14 @@ def import_cards_for_multiple_series(
 
 @import_router.post('/mediux')
 async def import_mediux_yaml_(
-        yaml_str: str = Body(..., alias='yaml'),
-        import_poster: bool = Query(default=False),
-        import_backdrop: bool = Query(default=False),
-        import_season_posters: bool = Query(default=True),
-        force_reload: bool = Query(default=True),
-        textless: bool = Query(default=True),
-        db: Session = Depends(get_database),
-    ) -> None:
+    yaml_str: str = Body(..., alias='yaml'),
+    import_poster: bool = Query(default=False),
+    import_backdrop: bool = Query(default=False),
+    import_season_posters: bool = Query(default=True),
+    force_reload: bool = Query(default=True),
+    textless: bool = Query(default=True),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Import Cards, posters, and backgrounds from the given Kometa YAML.
     Note that this will import into all libraries.

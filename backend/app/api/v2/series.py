@@ -63,12 +63,12 @@ series_router = APIRouter(
 )
 
 
-@series_router.get('/all')
+@series_router.get('/all', response_model=Page[SeriesOverview])
 def get_all_series(
-        db: Session = Depends(get_database),
-        order_by: SeriesOrder = Query(default='alphabetical'),
-        filter_: str = Query(alias='filter', default=None),
-    ) -> Page[SeriesOverview]: # type: ignore
+    db: Session = Depends(get_database),
+    order_by: SeriesOrder = Query(default='alphabetical'),
+    filter_: str = Query(alias='filter', default=None),
+):
     """
     Get all defined Series.
 
@@ -91,12 +91,15 @@ def get_all_series(
     )
 
 
-@series_router.get('/all-extended')
+@series_router.get(
+    '/all-extended',
+    response_model=Page[SeriesOverviewWithCounts]
+)
 def get_all_series_including_counts(
-        db: Session = Depends(get_database),
-        order_by: SeriesOrder = Query(default='alphabetical'),
-        filter_: str = Query(alias='filter', default=None),
-    ) -> Page[SeriesOverviewWithCounts]: # type: ignore
+    db: Session = Depends(get_database),
+    order_by: SeriesOrder = Query(default='alphabetical'),
+    filter_: str = Query(alias='filter', default=None),
+):
     """
     Get all defined Series.
 
@@ -119,11 +122,11 @@ def get_all_series_including_counts(
     )
 
 
-@series_router.get('/recent')
+@series_router.get('/recent', response_model=Page[Series])
 def get_recently_added_series(
-        db: Session = Depends(get_database),
-        after: datetime = Query(...),
-    ) -> Page[Series]: # type: ignore
+    db: Session = Depends(get_database),
+    after: datetime = Query(...),
+):
     """
     Get all recently created Series after the given date.
 
@@ -138,9 +141,9 @@ def get_recently_added_series(
 
 @series_router.get('/series/{series_id}/previous')
 def get_previous_series(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> Series | None:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> Series | None:
     """
     Get the previous Series (sorted alphabetically, year, then by ID).
 
@@ -173,9 +176,9 @@ def get_previous_series(
 
 @series_router.get('/series/{series_id}/next')
 def get_next_series(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> Series | None:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> Series | None:
     """
     Get the next Series (sorted alphabetically, year, then by ID).
 
@@ -208,10 +211,10 @@ def get_next_series(
 
 @series_router.post('/new')
 def add_new_series(
-        background_tasks: BackgroundTasks,
-        new_series: NewSeries = Body(...),
-        db: Session = Depends(get_database),
-    ) -> Series:
+    background_tasks: BackgroundTasks,
+    new_series: NewSeries = Body(...),
+    db: Session = Depends(get_database),
+) -> Series:
     """
     Create a new Series. This also creates background tasks to set the
     database ID's of the series, as well as find and download a poster.
@@ -224,9 +227,9 @@ def add_new_series(
 
 @series_router.delete('/series/{series_id}')
 def delete_series_(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the Series with the given ID. This also deletes the poster.
 
@@ -240,13 +243,13 @@ def delete_series_(
     delete_series(db, series)
 
 
-@series_router.get('/search')
+@series_router.get('/search', response_model=Page[SeriesSearchResult])
 def search_existing_series(
-        name: str | None = None,
-        sync_id: int | None = None,
-        template_id: int | None = None,
-        db: Session = Depends(get_database),
-    ) -> Page[SeriesSearchResult]: # type: ignore
+    name: str | None = None,
+    sync_id: int | None = None,
+    template_id: int | None = None,
+    db: Session = Depends(get_database),
+):
     """
     Query all defined defined series by the given parameters. This
     performs an AND operation with the given conditions.
@@ -301,12 +304,12 @@ def search_existing_series(
     return paginate(results.order_by(func.lower(SeriesModel.sort_name)))
 
 
-@series_router.get('/lookup')
+@series_router.get('/lookup', response_model=Page[SearchResult])
 def lookup_new_series(
-        name: str = Query(..., min_length=1),
-        db: Session = Depends(get_database),
-        interface = Depends(require_interface),
-    ) -> Page[SearchResult]: # type: ignore
+    name: str = Query(..., min_length=1),
+    db: Session = Depends(get_database),
+    interface = Depends(require_interface),
+):
     """
     Look up the given Series name on the indicated Interface. Returned
     results are not necessary already added to TCM - use the `/search`
@@ -321,9 +324,9 @@ def lookup_new_series(
 
 @series_router.get('/series/{series_id}')
 def get_series_config(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> Series:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> Series:
     """
     Get the config for the given Series.
 
@@ -335,10 +338,10 @@ def get_series_config(
 
 @series_router.patch('/series/{series_id}')
 def update_series(
-        series_id: int,
-        update: UpdateSeries = Body(...),
-        db: Session = Depends(get_database),
-    ) -> Series:
+    series_id: int,
+    update: UpdateSeries = Body(...),
+    db: Session = Depends(get_database),
+) -> Series:
     """
     Update the config of the given Series.
 
@@ -354,12 +357,12 @@ def update_series(
 
 @series_router.put('/series/{series_id}/copy')
 def copy_series_config(
-        series_id: int,
-        from_series_id: int = Query(...),
-        reset_series: bool = Query(default=True),
-        reset_episodes: bool = Query(default=False),
-        db: Session = Depends(get_database),
-    ) -> Series:
+    series_id: int,
+    from_series_id: int = Query(...),
+    reset_series: bool = Query(default=True),
+    reset_episodes: bool = Query(default=False),
+    db: Session = Depends(get_database),
+) -> Series:
     """
 
     """
@@ -388,9 +391,9 @@ def copy_series_config(
 
 @series_router.put('/series/{series_id}/toggle-monitor')
 def toggle_series_monitored_status(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> Series:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> Series:
     """
     Toggle the monitored attribute of the given Series. This cycles
     statuses like "monitored" -> "unmonitored" -> "disabled" (looping).
@@ -412,9 +415,9 @@ def toggle_series_monitored_status(
 
 @series_router.post('/series/{series_id}/process')
 def process_series_(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Completely process the given Series. This does all major "tasks,"
     including:
@@ -437,12 +440,12 @@ def process_series_(
 
 @series_router.delete('/series/{series_id}/plex-labels/library')
 def remove_series_labels(
-        series_id: int,
-        interface_id: int = Query(...),
-        library_name: str = Query(...),
-        labels: list[str] = Query(default=['TCM', 'Overlay']),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    interface_id: int = Query(...),
+    library_name: str = Query(...),
+    labels: list[str] = Query(default=['TCM', 'Overlay']),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Remove the given labels from the given Series' Episodes within Plex.
     This can be used to reset PMM overlays.
@@ -471,9 +474,9 @@ def remove_series_labels(
 
 @series_router.get('/series/{series_id}/poster')
 def download_series_poster_(
-        series: SeriesModel = Depends(require_series),
-        db: Session = Depends(get_database),
-    ) -> str:
+    series: SeriesModel = Depends(require_series),
+    db: Session = Depends(get_database),
+) -> str:
     """
     Download a poster for the given Series.
 
@@ -502,10 +505,10 @@ def delete_series_poster(series: SeriesModel = Depends(require_series)) -> None:
 
 @series_router.get('/series/{series_id}/poster/query')
 def query_series_poster(
-        series_id: int,
-        db: Session = Depends(get_database),
-        tmdb_interface: TMDbInterface = Depends(require_tmdb_interface)
-    ) -> str | None:
+    series_id: int,
+    db: Session = Depends(get_database),
+    tmdb_interface: TMDbInterface = Depends(require_tmdb_interface)
+) -> str | None:
     """
     Query for a poster of the given Series.
 
@@ -519,11 +522,11 @@ def query_series_poster(
 
 @series_router.put('/series/{series_id}/poster')
 async def set_series_poster(
-        series_id: int,
-        url: str | None = Form(default=None),
-        file: UploadFile | None = None,
-        db: Session = Depends(get_database),
-    ) -> str:
+    series_id: int,
+    url: str | None = Form(default=None),
+    file: UploadFile | None = None,
+    db: Session = Depends(get_database),
+) -> str:
     """
     Set the poster for the given series.
 
@@ -589,9 +592,9 @@ async def set_series_poster(
 
 @series_router.patch('/batch')
 def batch_update_series(
-        updates: list[BatchUpdateSeries] = Body(...),
-        db: Session = Depends(get_database),
-    ) -> list[Series]:
+    updates: list[BatchUpdateSeries] = Body(...),
+    db: Session = Depends(get_database),
+) -> list[Series]:
     """
     Update the config of all the given Series.
 
@@ -618,9 +621,9 @@ def batch_update_series(
 
 @series_router.put('/batch/monitor', deprecated=True)
 def batch_monitor_series(
-        series_ids: list[int] = Body(...),
-        db: Session = Depends(get_database),
-    ) -> list[Series]:
+    series_ids: list[int] = Body(...),
+    db: Session = Depends(get_database),
+) -> list[Series]:
     """
     Mark the Series with the given IDs as monitored.
 
@@ -642,38 +645,12 @@ def batch_monitor_series(
     return all_series
 
 
-@series_router.put('/batch/unmonitor', deprecated=True)
-def batch_unmonitor_series(
-        series_ids: list[int] = Body(...),
-        db: Session = Depends(get_database),
-    ) -> list[Series]:
-    """
-    Mark the Series with the given IDs as unmonitored.
-
-    - series_ids: List of IDs of Series to mark as monitored.
-    """
-
-    all_series = []
-    for series_id in series_ids:
-        # Query for this Series, raise 404 if DNE
-        series = get_series(db, series_id, raise_exc=True)
-        all_series.append(series)
-
-        # Update monitored attribute
-        series.status = 'unmonitored'
-        log.debug(f'{series}.status = "unmonitored"')
-
-    db.commit()
-
-    return all_series
-
-
 @series_router.patch('/batch/status/{status}')
 def batch_update_series_status(
-        status: Status,
-        series_ids: list[int] = Body(...),
-        db: Session = Depends(get_database),
-    ) -> list[Series]:
+    status: Status,
+    series_ids: list[int] = Body(...),
+    db: Session = Depends(get_database),
+) -> list[Series]:
     """
     Update the status of all the given Series.
 
@@ -696,9 +673,9 @@ def batch_update_series_status(
 
 @series_router.delete('/batch/delete')
 def batch_delete_series(
-        series_ids: list[int] = Body(...),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_ids: list[int] = Body(...),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Batch operation to delete all the given Series.
 
@@ -712,10 +689,10 @@ def batch_delete_series(
 
 @series_router.post('/batch/process')
 def batch_process_series(
-        background_tasks: BackgroundTasks,
-        series_ids: list[int] = Body(...),
-        db: Session = Depends(get_database),
-    ) -> None:
+    background_tasks: BackgroundTasks,
+    series_ids: list[int] = Body(...),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Completely process all the given Series.
 

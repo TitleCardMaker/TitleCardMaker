@@ -54,11 +54,11 @@ blueprint_router = APIRouter(
 
 @blueprint_router.get('/export/series/{series_id}')
 def export_series_blueprint(
-        series_id: int,
-        include_episode_overrides: bool = Query(default=True),
-        mask_images: bool = Query(default=True),
-        db: Session = Depends(get_database),
-    ) -> ExportBlueprint:
+    series_id: int,
+    include_episode_overrides: bool = Query(default=True),
+    mask_images: bool = Query(default=True),
+    db: Session = Depends(get_database),
+) -> ExportBlueprint:
     """
     Generate the Blueprint for the given Series. This Blueprint can be
     imported to completely recreate a Series' (and all associated
@@ -94,10 +94,10 @@ def export_series_blueprint(
 
 @blueprint_router.get('/export/series/{series_id}/font-files')
 def get_series_blueprint_font_files(
-        series_id: int,
-        include_episode_overrides: bool = Query(default=True),
-        db: Session = Depends(get_database),
-    ) -> list[DownloadableFile]:
+    series_id: int,
+    include_episode_overrides: bool = Query(default=True),
+    db: Session = Depends(get_database),
+) -> list[DownloadableFile]:
     """
     Get the URI's to the associated Blueprint's Font files so they can
     be downloaded.
@@ -128,12 +128,12 @@ def get_series_blueprint_font_files(
 
 @blueprint_router.get('/export/series/{series_id}/zip')
 async def export_series_blueprint_as_zip(
-        background_tasks: BackgroundTasks,
-        series_id: int,
-        include_episode_overrides: bool = Query(default=True),
-        mask_images: bool = Query(default=True),
-        db: Session = Depends(get_database),
-    ) -> FileResponse:
+    background_tasks: BackgroundTasks,
+    series_id: int,
+    include_episode_overrides: bool = Query(default=True),
+    mask_images: bool = Query(default=True),
+    db: Session = Depends(get_database),
+) -> FileResponse:
     """
     Export a zipped file of the given Series' Blueprint (as JSON), any
     associated Font files, and a preview image.
@@ -238,9 +238,7 @@ async def export_series_blueprint_as_zip(
 
 
 @blueprint_router.put('/blacklist/{blueprint_id}')
-def blacklist_blueprint(
-        blueprint_id: int,
-    ) -> None:
+def blacklist_blueprint(blueprint_id: int) -> None:
     """
     Blacklist the indicated Blueprint. Once blacklisted, this Blueprint
     should not by returned by the `/query/all` endpoint.
@@ -255,9 +253,7 @@ def blacklist_blueprint(
 
 
 @blueprint_router.delete('/blacklist/{blueprint_id}')
-def remove_blueprint_from_blacklist(
-        blueprint_id: int,
-    ) -> None:
+def remove_blueprint_from_blacklist(blueprint_id: int) -> None:
     """
     Un-blacklist the Blueprint for the indicated Series.
 
@@ -274,16 +270,16 @@ def remove_blueprint_from_blacklist(
         ) from exc
 
 
-@blueprint_router.get('/query/all')
+@blueprint_router.get('/query/all', response_model=Page[RemoteBlueprint])
 def query_all_blueprints_(
-        db: Session = Depends(get_database),
-        blueprint_db: Session = Depends(get_blueprint_database),
-        creator: str | None = Query(default=None),
-        order_by: Literal['date', 'name'] = Query(default='date'),
-        include_blacklisted: bool = Query(default=False),
-        include_imported: bool = Query(default=False),
-        include_missing_series: bool = Query(default=True),
-    ) -> Page[RemoteBlueprint]: # type: ignore
+    db: Session = Depends(get_database),
+    blueprint_db: Session = Depends(get_blueprint_database),
+    creator: str | None = Query(default=None),
+    order_by: Literal['date', 'name'] = Query(default='date'),
+    include_blacklisted: bool = Query(default=False),
+    include_imported: bool = Query(default=False),
+    include_missing_series: bool = Query(default=True),
+):
     """
     Query for all available Blueprints for all Series. Blacklisted
     Blueprints are excluded from the return.
@@ -356,10 +352,10 @@ def query_all_blueprints_(
 
 @blueprint_router.get('/query/series/{series_id}')
 def query_series_blueprints_(
-        series_id: int,
-        db: Session = Depends(get_database),
-        blueprint_db: Session = Depends(get_blueprint_database),
-    ) -> list[RemoteBlueprint]:
+    series_id: int,
+    db: Session = Depends(get_database),
+    blueprint_db: Session = Depends(get_blueprint_database),
+) -> list[RemoteBlueprint]:
     """
     Search for any Blueprints for the given Series.
 
@@ -374,14 +370,14 @@ def query_series_blueprints_(
 
 @blueprint_router.get('/query/series')
 def query_blueprints_by_info(
-        name: str = Query(..., min_length=1),
-        year: int | None = Query(default=None, min=1900),
-        imdb_id: str | None = Query(default=None),
-        tmdb_id: int | None = Query(default=None),
-        tvdb_id: int | None = Query(default=None),
-        order_by: Literal['date', 'name'] = Query(default='date'),
-        blueprint_db: Session = Depends(get_blueprint_database),
-    ) -> list[RemoteBlueprint]:
+    name: str = Query(..., min_length=1),
+    year: int | None = Query(default=None, min=1900),
+    imdb_id: str | None = Query(default=None),
+    tmdb_id: int | None = Query(default=None),
+    tvdb_id: int | None = Query(default=None),
+    order_by: Literal['date', 'name'] = Query(default='date'),
+    blueprint_db: Session = Depends(get_blueprint_database),
+) -> list[RemoteBlueprint]:
     """
     Search for any Blueprints for the given Series not yet added to TCM.
 
@@ -423,11 +419,11 @@ def query_blueprints_by_info(
 
 @blueprint_router.post('/import/blueprint/{blueprint_id}', status_code=201)
 def import_blueprint_and_series(
-        background_tasks: BackgroundTasks,
-        blueprint_id: int,
-        db: Session = Depends(get_database),
-        blueprint_db: Session = Depends(get_blueprint_database),
-    ) -> Series:
+    background_tasks: BackgroundTasks,
+    blueprint_id: int,
+    db: Session = Depends(get_database),
+    blueprint_db: Session = Depends(get_blueprint_database),
+) -> Series:
     """
     Import the given Blueprint - creating the associated Series if it
     does not already exist.
@@ -467,11 +463,11 @@ def import_blueprint_and_series(
 
 @blueprint_router.put('/import/series/{series_id}/blueprint/{blueprint_id}')
 def import_series_blueprint_by_id(
-        series_id: int,
-        blueprint_id: int,
-        db: Session = Depends(get_database),
-        blueprint_db: Session = Depends(get_blueprint_database),
-    ) -> None:
+    series_id: int,
+    blueprint_id: int,
+    db: Session = Depends(get_database),
+    blueprint_db: Session = Depends(get_blueprint_database),
+) -> None:
     """
     Import the Blueprint with the given ID to the given Series.
 
@@ -491,10 +487,10 @@ def import_series_blueprint_by_id(
 
 @blueprint_router.put('/import/series/{series_id}')
 def import_series_blueprint_(
-        series_id: int,
-        blueprint: RemoteBlueprint = Body(...),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    blueprint: RemoteBlueprint = Body(...),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Import the given Blueprint object into the given Series.
 
@@ -511,9 +507,9 @@ def import_series_blueprint_(
 
 @blueprint_router.get('/sets/set/{set_id}')
 def get_blueprint_set_by_id(
-        set_id: int,
-        blueprint_db: Session = Depends(get_blueprint_database),
-    ) -> RemoteBlueprintSet:
+    set_id: int,
+    blueprint_db: Session = Depends(get_blueprint_database),
+) -> RemoteBlueprintSet:
     """
     Get the BlueprintSet with the given ID.
 
@@ -525,9 +521,9 @@ def get_blueprint_set_by_id(
 
 @blueprint_router.get('/sets/blueprint/{blueprint_id}')
 def get_blueprint_set_by_blueprint_id(
-        blueprint_id: int,
-        blueprint_db: Session = Depends(get_blueprint_database),
-    ) -> list[RemoteBlueprintSet]:
+    blueprint_id: int,
+    blueprint_db: Session = Depends(get_blueprint_database),
+) -> list[RemoteBlueprintSet]:
     """
     Get the BlueprintSet for the Blueprint with the given ID.
 
@@ -539,10 +535,10 @@ def get_blueprint_set_by_blueprint_id(
 
 @blueprint_router.get('/sets/series/{series_id}')
 def get_blueprint_sets_for_series(
-        series_id: int,
-        db: Session = Depends(get_database),
-        blueprint_db: Session = Depends(get_blueprint_database),
-    ) -> list[RemoteBlueprintSet]:
+    series_id: int,
+    db: Session = Depends(get_database),
+    blueprint_db: Session = Depends(get_blueprint_database),
+) -> list[RemoteBlueprintSet]:
     """
     Get all BlueprintSets which contain a Blueprint for the Series with
     the given ID.

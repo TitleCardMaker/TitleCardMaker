@@ -74,12 +74,12 @@ card_router = APIRouter(
 
 @card_router.post('/preview/episode/{episode_id}', tags=['Episodes'])
 def create_preview_card_for_episode(
-        episode_id: int,
-        update_episode: UpdateEpisode = Body(...),
-        update_series: UpdateSeries = Body(...),
-        update_font: UpdateNamedFont | None = Body(default=None),
-        db: Session = Depends(get_database),
-    ) -> str:
+    episode_id: int,
+    update_episode: UpdateEpisode = Body(...),
+    update_series: UpdateSeries = Body(...),
+    update_font: UpdateNamedFont | None = Body(default=None),
+    db: Session = Depends(get_database),
+) -> str:
     """
     Create a preview Title Card for the given Episode. This allows for
     previewing live-edits to the given Episode, Series, or Font. Any
@@ -189,11 +189,11 @@ def create_preview_card_for_episode(
     tags=['Templates']
 )
 def create_preview_card_for_template(
-        episode_id: int,
-        template_id: int,
-        update_template: UpdateTemplate = Body(...),
-        db: Session = Depends(get_database),
-    ) -> str:
+    episode_id: int,
+    template_id: int,
+    update_template: UpdateTemplate = Body(...),
+    db: Session = Depends(get_database),
+) -> str:
     """
     Create a preview Title Card for the given Episode, reflecting the
     changes to the given Template. These changes will not be saved to
@@ -299,20 +299,18 @@ def create_preview_card_for_template(
     )
 
 
-@card_router.get('/all')
-def get_all_title_cards(
-        db: Session = Depends(get_database),
-    ) -> Page[TitleCard]: # type: ignore
+@card_router.get('/all', response_model=Page[TitleCard])
+def get_all_title_cards(db: Session = Depends(get_database)):
     """Get all defined Title Cards."""
 
     return paginate(db.query(Card))
 
 
-@card_router.get('/recent')
+@card_router.get('/recent', response_model=Page[TitleCardExtended])
 def get_recently_created_title_cards(
-        db: Session = Depends(get_database),
-        after: datetime = Query(...),
-    ) -> Page[TitleCardExtended]: # type: ignore
+    db: Session = Depends(get_database),
+    after: datetime = Query(...),
+):
     """
     Get all recently created Title Cards after the given date.
 
@@ -331,9 +329,9 @@ def get_recently_created_title_cards(
 
 @card_router.get('/card/{card_id}')
 def get_title_card(
-        card_id: int,
-        db: Session = Depends(get_database),
-    ) -> TitleCard:
+    card_id: int,
+    db: Session = Depends(get_database),
+) -> TitleCard:
     """
     Get the details of the given TitleCard.
 
@@ -351,9 +349,9 @@ def get_title_card(
 
 @card_router.post('/series/{series_id}', tags=['Series'])
 def create_cards_for_series(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Create the Title Cards for the given Series. This deletes and
     remakes any outdated existing Cards.
@@ -376,11 +374,15 @@ def create_cards_for_series(
             log.exception(f'{episode} Card creation failed - {exc}')
 
 
-@card_router.get('/series/{series_id}', tags=['Series'])
+@card_router.get(
+    '/series/{series_id}',
+    tags=['Series'],
+    response_model=Page[TitleCard]
+)
 def get_series_cards_(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> Page[TitleCard]: # type: ignore
+    series_id: int,
+    db: Session = Depends(get_database),
+):
     """
     Get all Title Cards for the given Series. Cards are returned in the
     order of their release (e.g. season number, episode number).
@@ -400,11 +402,15 @@ def get_series_cards_(
     )
 
 
-@card_router.get('/series/{series_id}/reduced', tags=['Series'])
+@card_router.get(
+    '/series/{series_id}/reduced',
+    tags=['Series'],
+    response_model=Page[TitleCardReduced]
+)
 def get_series_cards_reduced_models(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> Page[TitleCardReduced]: # type: ignore
+    series_id: int,
+    db: Session = Depends(get_database),
+):
     """
     Get all Title Cards for the given Series. Cards are returned in the
     order of their release (e.g. season number, episode number). This is
@@ -448,11 +454,11 @@ def get_series_cards_reduced_models(
 
 @card_router.get('/series/{series_id}/download', tags=['Series'])
 def download_series_title_cards_zip(
-        background_tasks: BackgroundTasks,
-        series_id: int,
-        season_number: int | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> FileResponse:
+    background_tasks: BackgroundTasks,
+    series_id: int,
+    season_number: int | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> FileResponse:
     """
     Download all Title Cards for the given Series as a zip file. Cards
     are organized in the zip file by season folders.
@@ -524,36 +530,15 @@ def download_series_title_cards_zip(
     )
 
 
-@card_router.put('/series/{series_id}/load/all', deprecated=True)
-def load_all_series_title_cards_(
-        series_id: int,
-        reload: bool = Query(default=False),
-        db: Session = Depends(get_database),
-    ) -> None:
-    """
-    Load the Title Cards for the given Series into all libraries.
-
-    - series_id: ID of the Series whose Cards are being loaded.
-    - reload: Whether to "force" reload all Cards, even those that have
-    already been loaded. If false, only Cards that have not been loaded
-    previously (or that have changed) are loaded.
-    """
-
-    # Get this Series and Interface, raise 404 if DNE
-    series = get_series(db, series_id, raise_exc=True)
-
-    load_all_series_title_cards(series, db, force_reload=reload)
-
-
 @card_router.put('/series/{series_id}/load', tags=['Series'])
 def load_series_title_cards_(
-        series_id: int,
-        interface_id: int | None = Query(default=None),
-        library_name: str | None = Query(default=None),
-        reload: bool = Query(default=False),
-        season_number: int | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_id: int,
+    interface_id: int | None = Query(default=None),
+    library_name: str | None = Query(default=None),
+    reload: bool = Query(default=False),
+    season_number: int | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Load the Title Cards for the given Series into the library of the
     associated interface.
@@ -620,9 +605,9 @@ def load_series_title_cards_(
 
 @card_router.put('/episode/{episode_id}/load', tags=['Episodes'])
 def force_reload_episode_cards(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Reload the Title Cards associated with the given Episode. This is a
     "force" reload.
@@ -653,12 +638,12 @@ def force_reload_episode_cards(
 
 @card_router.put('/card/{card_id}/load')
 def reload_card(
-        card_id: int,
-        interface_id: int | None = Query(default=None),
-        library_name: str | None = Query(default=None),
-        uid: int | str | None = Query(default=None),
-        db: Session = Depends(get_database),
-    ) -> None:
+    card_id: int,
+    interface_id: int | None = Query(default=None),
+    library_name: str | None = Query(default=None),
+    uid: int | str | None = Query(default=None),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Reload the Title Card. This is a "force" reload.
 
@@ -710,11 +695,15 @@ def reload_card(
         )
 
 
-@card_router.get('/episode/{episode_id}', tags=['Episodes'])
+@card_router.get(
+    '/episode/{episode_id}',
+    tags=['Episodes'],
+    response_model=Page[TitleCard]
+)
 def get_episode_cards(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> Page[TitleCard]:
+    episode_id: int,
+    db: Session = Depends(get_database),
+):
     """
     Get all TitleCards for the given Episode.
 
@@ -730,9 +719,9 @@ def get_episode_cards(
 
 @card_router.delete('/series/{series_id}', tags=['Series'])
 def delete_series_title_cards(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> CardActions:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> CardActions:
     """
     Delete all TitleCards for the given Series. Return a list of the
     deleted files.
@@ -752,9 +741,9 @@ def delete_series_title_cards(
 
 @card_router.delete('/episode/{episode_id}', tags=['Episodes'])
 def delete_episode_title_cards(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> CardActions:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> CardActions:
     """
     Delete all Title Cards for the given Episode. Return a list of the
     deleted files.
@@ -774,9 +763,9 @@ def delete_episode_title_cards(
 
 @card_router.delete('/card/{card_id}')
 def delete_title_card(
-        card_id: int,
-        db: Session = Depends(get_database),
-    ) -> CardActions:
+    card_id: int,
+    db: Session = Depends(get_database),
+) -> CardActions:
     """
     Delete the Title Card with the given ID. Also removes the associated
     Loaded object (if it exists).
@@ -796,10 +785,10 @@ def delete_title_card(
 
 @card_router.post('/episode/{episode_id}', tags=['Episodes'])
 def create_card_for_episode(
-        episode_id: int,
-        query_watched_statuses: bool = Query(default=False),
-        db: Session = Depends(get_database),
-    ) -> None:
+    episode_id: int,
+    query_watched_statuses: bool = Query(default=False),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Create the Title Cards for the given Episode. This deletes and
     remakes the existing Title Card if it is outdated.
@@ -833,9 +822,9 @@ def create_card_for_episode(
 
 @card_router.delete('/batch')
 def batch_delete_title_cards(
-        series_ids: list[int] = Body(...),
-        db: Session = Depends(get_database),
-    ) -> CardActions:
+    series_ids: list[int] = Body(...),
+    db: Session = Depends(get_database),
+) -> CardActions:
     """
     Batch delete all the Title Cards associated with the given Series.
 
@@ -850,10 +839,10 @@ def batch_delete_title_cards(
 
 @card_router.put('/batch/load')
 def batch_load_title_cards_into_all_libraries(
-        series_ids: list[int] = Body(...),
-        reload: bool = Query(default=False),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_ids: list[int] = Body(...),
+    reload: bool = Query(default=False),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Batch operation to load all Title Cards for all Series into all
     libraries.

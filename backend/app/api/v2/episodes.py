@@ -62,9 +62,9 @@ episodes_router = APIRouter(
 
 @episodes_router.post('/new')
 def add_new_episode(
-        new_episode: NewEpisode = Body(...),
-        db: Session = Depends(get_database),
-    ) -> Episode:
+    new_episode: NewEpisode = Body(...),
+    db: Session = Depends(get_database),
+) -> Episode:
     """
     Add a new episode to the given series.
 
@@ -99,9 +99,9 @@ def add_new_episode(
 
 @episodes_router.get('/episode/{episode_id}')
 def get_episode_by_id(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> Episode:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> Episode:
     """
     Get the Episode with the given ID.
 
@@ -113,9 +113,9 @@ def get_episode_by_id(
 
 @episodes_router.get('/search')
 def search_episodes(
-        search: str = Query(..., min_length=1),
-        db: Session = Depends(get_database),
-    ) -> Page[ReducedEpisodeData]: # type: ignore
+    search: str = Query(..., min_length=1),
+    db: Session = Depends(get_database),
+) -> Page[ReducedEpisodeData]: # type: ignore
     """
     Search for Episodes by Series name OR Episode title.
 
@@ -153,9 +153,9 @@ def search_episodes(
 
 @episodes_router.delete('/episode/{episode_id}')
 def delete_episode(
-        episode_id: int,
-        db: Session = Depends(get_database),
-    ) -> None:
+    episode_id: int,
+    db: Session = Depends(get_database),
+) -> None:
     """
     Delete the Episode with the ID.
 
@@ -179,9 +179,9 @@ def delete_episode(
 
 @episodes_router.delete('/series/{series_id}', tags=['Series'])
 def delete_all_series_episodes(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> list[int]:
+    series_id: int,
+    db: Session = Depends(get_database),
+) -> list[int]:
     """
     Delete all Episodes for the Series with the given ID.
 
@@ -208,10 +208,10 @@ def delete_all_series_episodes(
 
 @episodes_router.post('/series/{series_id}/refresh')
 def refresh_episode_data_(
-        series_id: int,
-        db: Session = Depends(get_database),
-        refresh_all_ids: bool = Query(default=True),
-    ) -> None:
+    series_id: int,
+    db: Session = Depends(get_database),
+    refresh_all_ids: bool = Query(default=True),
+) -> None:
     """
     Refresh the episode data associated with the given series. This
     queries the series' episode data source for any new episodes, and
@@ -234,9 +234,9 @@ def refresh_episode_data_(
 
 @episodes_router.patch('/batch')
 def update_multiple_episode_configs(
-        update_episodes: list[BatchUpdateEpisode] = Body(...),
-        db: Session = Depends(get_database),
-    ) -> list[Episode]:
+    update_episodes: list[BatchUpdateEpisode] = Body(...),
+    db: Session = Depends(get_database),
+) -> list[Episode]:
     """
     Update all the Epiodes at once. Only provided fields are updated.
 
@@ -268,10 +268,10 @@ def update_multiple_episode_configs(
 
 @episodes_router.patch('/episode/{episode_id}')
 def update_episode_config_(
-        episode_id: int,
-        update_episode: UpdateEpisode = Body(...),
-        db: Session = Depends(get_database),
-    ) -> Episode:
+    episode_id: int,
+    update_episode: UpdateEpisode = Body(...),
+    db: Session = Depends(get_database),
+) -> Episode:
     """
     Update the Epiode with the given ID. Only provided fields are
     updated.
@@ -293,39 +293,15 @@ def update_episode_config_(
     return episode
 
 
-@episodes_router.get('/series/{series_id}', tags=['Series'], deprecated=True)
-def get_all_series_episodes(
-        series_id: int,
-        order_by: Literal['index', 'absolute', 'id'] = 'index',
-        db: Session = Depends(get_database),
-    ) -> Page[Episode]: # type: ignore
-    """
-    Get all the episodes associated with the given series.
-
-    - series_id: Series being queried.
-    - order_by: How to order the returned episodes.
-    """
-
-    # Query for Episodes of this Series
-    query = db.query(EpisodeModel).filter_by(series_id=series_id)
-
-    # Order by indicated attribute
-    if order_by == 'index':
-        sorted_query = query.order_by(EpisodeModel.season_number)\
-            .order_by(EpisodeModel.episode_number)
-    elif order_by == 'absolute':
-        sorted_query = query.order_by(EpisodeModel.absolute_number)
-    elif order_by == 'id':
-        sorted_query = query
-
-    return paginate(sorted_query)
-
-
-@episodes_router.get('/series/{series_id}/extended', tags=['Series'])
+@episodes_router.get(
+    '/series/{series_id}/extended',
+    tags=['Series'],
+    response_model=Page[ExtendedEpisodeData]
+)
 def get_series_extended_episode_data(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> Page[ExtendedEpisodeData]:
+    series_id: int,
+    db: Session = Depends(get_database),
+):
     """
     Get all the episodes associated with the given series. This returns
     the extended episode data for each Episode.
@@ -343,11 +319,15 @@ def get_series_extended_episode_data(
         )
 
 
-@episodes_router.get('/series/{series_id}/simplified', tags=['Series'])
+@episodes_router.get(
+    '/series/{series_id}/simplified',
+    tags=['Series'],
+    response_model=Page[SimplifiedEpisodeData]
+)
 def get_series_simplified_episode_data(
-        series_id: int,
-        db: Session = Depends(get_database),
-    ) -> Page[SimplifiedEpisodeData]:
+    series_id: int,
+    db: Session = Depends(get_database),
+):
     """
     Get all the episodes associated with the given series. This returns
     the simplified episode data for each Episode.
@@ -382,12 +362,16 @@ def get_series_simplified_episode_data(
     )
 
 
-@episodes_router.get('/series/{series_id}/overview', tags=['Series'])
+@episodes_router.get(
+    '/series/{series_id}/overview',
+    tags=['Series'],
+    response_model=Page[EpisodeOverview]
+)
 def get_series_episode_overview_data(
-        series_id: int,
-        order_by: Literal['index', 'absolute', 'id'] = 'index',
-        db: Session = Depends(get_database),
-    ) -> Page[EpisodeOverview]:
+    series_id: int,
+    order_by: Literal['index', 'absolute', 'id'] = 'index',
+    db: Session = Depends(get_database),
+):
     """
     Get all the episodes associated with the given series.
 
@@ -423,10 +407,10 @@ def get_series_episode_overview_data(
 
 @episodes_router.delete('/batch/delete')
 def batch_delete_episodes(
-        series_ids: list[int] = Body(...),
-        delete_title_cards: bool = Query(default=True),
-        db: Session = Depends(get_database),
-    ) -> None:
+    series_ids: list[int] = Body(...),
+    delete_title_cards: bool = Query(default=True),
+    db: Session = Depends(get_database),
+) -> None:
     """
     Perform a batch operation to delete all the Episodes, Cards, and
     Loaded queries for all the Series with the given IDs.
@@ -448,20 +432,20 @@ def batch_delete_episodes(
     tags=['Connections'],
 )
 def get_all_episodes_on_connection(
-        series_id: int,
-        interface_id: int,
-        library_name: str = Query(...),
-        db: Session = Depends(get_database),
-        emby_interfaces: (
-            InterfaceGroup[int, EmbyInterface]
-        ) = Depends(get_emby_interfaces),
-        jellyfin_interfaces: (
-            InterfaceGroup[int, JellyfinInterface]
-        ) = Depends(get_jellyfin_interfaces),
-        plex_interfaces: (
-            InterfaceGroup[int, PlexInterface]
-        ) = Depends(get_plex_interfaces),
-    ) -> list[EpisodeData]:
+    series_id: int,
+    interface_id: int,
+    library_name: str = Query(...),
+    db: Session = Depends(get_database),
+    emby_interfaces: (
+        InterfaceGroup[int, EmbyInterface]
+    ) = Depends(get_emby_interfaces),
+    jellyfin_interfaces: (
+        InterfaceGroup[int, JellyfinInterface]
+    ) = Depends(get_jellyfin_interfaces),
+    plex_interfaces: (
+        InterfaceGroup[int, PlexInterface]
+    ) = Depends(get_plex_interfaces),
+) -> list[EpisodeData]:
     """
     Get a list of all episode data for the given Series on the given
     Connection.

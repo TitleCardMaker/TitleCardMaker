@@ -32,10 +32,10 @@ def get_all_templates(
     - order: How to order the returned Templates.
     """
 
-    order_by = {
-        'id': TemplateModel.id,
-        'name': TemplateModel.sort_name,
-    }[order]
+    if order == 'id':
+        order_by = TemplateModel.id
+    elif order == 'name':
+        order_by = TemplateModel.sort_name
 
     return db.query(TemplateModel).order_by(order_by).all()
 
