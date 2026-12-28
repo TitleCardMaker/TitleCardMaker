@@ -69,12 +69,20 @@ Base.__rich_repr__ = default_rich_repr
 Register custom SQL functions for the database.
 """
 
-def regex_replace(pattern: str, repl: str, string: str) -> str:
+def regex_replace(pattern: str, repl: str, string: str | None) -> str:
     """Regex replacement function for DB registration"""
+
+    if string is None:
+        return ''
+
     return re_sub(pattern, repl, string, flags=IGNORECASE)
 
-def regex_match(pattern: str, string: str) -> bool:
+def regex_match(pattern: str, string: str | None) -> bool:
     """Regex match function for DB registration"""
+
+    if string is None:
+        return False
+
     return bool(_regex_match(pattern, string, flags=IGNORECASE))
 
 @listens_for(engine, 'connect')

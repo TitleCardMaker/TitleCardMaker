@@ -29,3 +29,8 @@ uv.lock
 /site
 /site
 /tests
+/.perf
+/web/.next
+/web/node_modules
+/web/out
+/web-dist/_next
